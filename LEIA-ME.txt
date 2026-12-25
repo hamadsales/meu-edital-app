@@ -1,0 +1,27 @@
+MEU EDITAL — PACOTE PWA
+=======================
+
+CONTEÚDO
+- index.html: cópia do site funcional, com apenas metadados PWA e registro do service worker adicionados.
+- manifest.webmanifest: nome, aparência, inicialização e ícones do aplicativo.
+- service-worker.js: cache dos arquivos essenciais para abrir o app offline.
+- icons/: ícones PNG para Android e iPhone.
+
+PUBLICAÇÃO NO GITHUB PAGES
+1. Crie um repositório separado para o aplicativo (por exemplo, meu-edital-app).
+2. Envie TODOS os arquivos e pastas deste pacote para a raiz do repositório.
+3. Em Settings > Pages, habilite a publicação pela branch main e pasta /(root).
+4. Abra o endereço HTTPS gerado pelo GitHub Pages.
+5. No Android, abra no Chrome e escolha Instalar aplicativo / Adicionar à tela inicial.
+6. No iPhone, abra no Safari > Compartilhar > Adicionar à Tela de Início.
+
+IMPORTANTE SOBRE A SINCRONIZAÇÃO
+- O repositório do aplicativo deve ser separado do repositório privado de dados.
+- Não coloque seu Personal Access Token neste pacote nem no código-fonte.
+- A configuração do token permanece no localStorage de cada navegador, como no sistema atual.
+- O service worker não intercepta nem armazena respostas da API do GitHub.
+- O armazenamento dos estudos continua no localStorage, e a sincronização remota continua dependendo de internet.
+- O service worker armazena apenas os arquivos do aplicativo; ele não transforma a GitHub API em serviço offline.
+
+ATUALIZAÇÃO
+Quando publicar uma nova versão do site, substitua os arquivos do app. Para forçar uma nova versão do cache em uma atualização futura, incremente CACHE_NAME no service-worker.js.

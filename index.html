@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111116">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meu Edital">
+<title>Meu Edital | Estudos e Revisões</title>
+<style>
+/* =========================================================
+   1. IDENTIDADE VISUAL — TEMA ESCURO E LAYOUT RESPONSIVO
+   ========================================================= */
+:root{
+  --bg:#111116;--panel:#1b1b23;--panel2:#24242e;--line:#363642;
+  --text:#f4f2f8;--muted:#a6a3b2;--purple:#a855f7;--purple2:#7c3aed;
+  --green:#35d0b0;--red:#fb7185;--yellow:#fbbf24;--radius:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1100px;margin:auto;padding:18px 16px 105px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 2px 22px}
+.brand{display:flex;align-items:center;gap:11px;font-size:20px;font-weight:800}
+.brand-icon{width:39px;height:39px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--purple),#6d28d9)}
+.today-label{text-align:right;color:var(--muted);font-size:12px}.exam-countdown{margin-top:4px;color:var(--green);font-size:11px;font-weight:700}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:0 0 15px;scrollbar-width:thin}
+.tab{white-space:nowrap;border:1px solid var(--line);color:var(--muted);background:transparent;padding:10px 14px;border-radius:11px}
+.tab.active{color:#ead7ff;border-color:var(--purple);background:#46216b55}
+.view{display:none}.view.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:17px;margin-bottom:14px}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:23px;margin-bottom:6px}h2{font-size:18px;margin-bottom:14px}h3{font-size:15px;margin-bottom:8px}
+.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px}
+.stat strong{display:block;font-size:25px;margin-top:5px}
+.progress-track{height:9px;background:#383844;border-radius:99px;overflow:hidden;margin-top:12px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--green));border-radius:99px;transition:width .25s}
+.btn{border:0;border-radius:11px;padding:11px 15px;color:white;background:linear-gradient(135deg,var(--purple),var(--purple2));font-weight:650}
+.btn.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+.btn.danger{background:#5b2531;color:#fecdd3}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input,select{width:100%;background:#14141b;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px;outline:none;min-width:0}
+input:focus,select:focus{border-color:var(--purple)}
+label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+.field{margin-bottom:12px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.subject-tabs{display:flex;gap:7px;overflow:auto;padding-bottom:12px}
+.subject-chip{white-space:nowrap;border:1px solid var(--line);border-radius:99px;padding:8px 12px;color:var(--muted);background:transparent}
+.subject-chip.active{background:#46216b55;border-color:var(--purple);color:#ead7ff}
+.group{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px;margin:10px 0}
+.group-title{font-weight:700;margin-bottom:5px}
+.tag{display:inline-block;border-radius:99px;padding:4px 8px;font-size:11px;background:#393442;color:#d8c4ef;margin:4px 4px 0 0}
+.tag.due{background:#583d18;color:#fde68a}.tag.done{background:#16483f;color:#99f6e4}
+.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.review-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.review-item:last-child{border-bottom:0}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.calendar-head{text-align:center;color:var(--muted);font-size:11px;padding:5px 0}
+.day{min-height:66px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:7px;text-align:left;display:flex;flex-direction:column;justify-content:space-between}
+.day:hover{border-color:var(--purple)}.day.outside{visibility:hidden}.day.today{border-color:var(--green)}
+.day .num{font-size:13px;font-weight:700}.day .dot{font-size:10px;color:var(--green);white-space:nowrap;overflow:hidden}
+.month-title{font-weight:700;margin:17px 0 9px}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#000b;z-index:20;align-items:center;justify-content:center;padding:16px}
+.modal-backdrop.open{display:flex}
+.modal{width:min(520px,100%);max-height:85vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:0 20px 70px #0009}
+.modal h2{margin-bottom:5px}
+.modal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.modal-stat{background:var(--panel2);padding:13px;border-radius:12px}
+.modal-stat strong{display:block;font-size:22px;margin-top:5px}
+.notice{padding:12px;border-radius:11px;background:#322343;color:#e9d5ff;font-size:12px;line-height:1.5}
+.bottom-note{margin-top:12px;color:var(--muted);font-size:11px;line-height:1.5}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+@media(max-width:620px){
+ .app{padding:13px 12px 95px}header{padding-bottom:17px}.brand{font-size:18px}
+ .grid{grid-template-columns:1fr 1fr}.card{padding:14px}
+ .day{min-height:55px;padding:5px}.day .dot{font-size:9px}
+ .form-grid{grid-template-columns:1fr}
+}
+@media(max-width:380px){.grid{grid-template-columns:1fr}.day{min-height:48px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- CABEÇALHO E NAVEGAÇÃO PRINCIPAL -->
+  <header>
+    <div class="brand"><div class="brand-icon">▤</div><span>MEU EDITAL</span></div>
+    <div class="today-label"><div id="todayText"></div><strong id="clockText"></strong><div id="examCountdown" class="exam-countdown">Faltam 80 dias para a prova</div></div>
+  </header>
+
+  <nav class="tabs" aria-label="Navegação">
+    <button class="tab active" data-view="hoje">Hoje</button>
+    <button class="tab" data-view="edital">Meus estudos</button>
+    <button class="tab" data-view="calendario">Calendário</button>
+    <button class="tab" data-view="dados">Dados e sincronização</button>
+  </nav>
+
+  <!-- ABA HOJE: META GLOBAL DE 100 QUESTÕES E REVISÕES VENCENDO -->
+  <main>
+    <section class="view active" id="view-hoje">
+      <div class="card">
+        <div class="row"><div><h1>Revisar hoje</h1><p class="muted small" id="reviewSubtitle">Revisões programadas para esta data.</p></div><span class="tag due" id="dueCount">0 pendentes</span></div>
+        <div id="todayReviews"></div>
+      </div>
+
+      <div class="card">
+        <div class="row"><div><h2>Progresso do dia</h2><span class="small">Meta diária: 100 questões somando todas as matérias</span></div><strong id="goalPercent">0%</strong></div>
+        <div class="progress-track"><div class="progress-fill" id="goalBar"></div></div>
+        <div class="grid" style="margin-top:13px">
+          <div class="stat"><span class="small">Questões feitas</span><strong id="todayQuestions">0</strong></div>
+          <div class="stat"><span class="small">Faltam para a meta</span><strong id="remainingQuestions">100</strong></div>
+        </div>
+      </div>
+
+      <!-- LANÇAMENTO RÁPIDO DO DESEMPENHO DIÁRIO -->
+      <div class="card">
+        <h2>Registrar questões do dia</h2>
+        <p class="small">Registre os totais por matéria. O sistema soma tudo para a meta diária.</p>
+        <div class="form-grid">
+          <div class="field"><label for="logSubject">Matéria</label><select id="logSubject"></select></div>
+          <div class="field"><label for="logQuestions">Questões feitas</label><input id="logQuestions" type="number" min="0" value="0"></div>
+          <div class="field"><label for="logCorrect">Acertos</label><input id="logCorrect" type="number" min="0" value="0"></div>
+          <div class="field"><label for="logWrong">Erros</label><input id="logWrong" type="number" min="0" value="0"></div>
+        </div>
+        <div id="logTopicFields"></div>
+        <button class="btn" id="saveLog">Adicionar ao dia</button>
+        <p class="bottom-note">A soma de acertos e erros pode ser menor que o total de questões (por exemplo, questões ainda não corrigidas), mas não pode ser maior.</p>
+        <div id="todayLogs"></div>
+      </div>
+    </section>
+
+    <!-- ABA EDITAL: CADASTRO DOS GRUPOS DE ARTIGOS ESTUDADOS -->
+    <section class="view" id="view-edital">
+      <div class="card">
+        <h1>Registrar novo estudo</h1>
+        <p class="small">Cada registro cria um grupo de artigos e agenda automaticamente as seis revisões.</p>
+        <div class="form-grid">
+          <div class="field"><label for="studySubject">Matéria</label><select id="studySubject"></select></div>
+          <div class="field"><label for="studyDate">Data em que estudou</label><input id="studyDate" type="date"></div>
+        </div>
+        <div id="studyTopicFields"></div>
+        <div class="field"><label for="articleNotes">Observações (opcional)</label><input id="articleNotes" placeholder="Ex.: CF/88 — Direitos e garantias fundamentais"></div>
+        <button class="btn" id="addStudy">Adicionar ao cronograma</button>
+      </div>
+
+      <div class="card">
+        <h2>Grupos cadastrados</h2>
+        <div class="subject-tabs" id="subjectFilters"></div>
+        <div id="studyGroups"></div>
+      </div>
+    </section>
+
+    <!-- ABA CALENDÁRIO: 24/12/2026 ATÉ 13/03/2027 -->
+    <section class="view" id="view-calendario">
+      <div class="card">
+        <h1>Calendário de desempenho</h1>
+        <p class="small">De 24 de dezembro de 2026 a 13 de março de 2027. Toque em um dia para consultar questões, acertos, erros e percentuais.</p>
+        <div id="calendarMonths"></div>
+      </div>
+    </section>
+
+    <!-- ABA DE CONFIGURAÇÕES, BACKUPS E SINCRONIZAÇÃO COM GITHUB -->
+    <section class="view" id="view-dados">
+      <div class="card">
+        <h1>Configurações / Sincronização</h1>
+        <p class="muted">O site funciona offline-first: suas alterações são salvas no navegador imediatamente. Quando houver internet e token configurado, ele compara os dados locais com o arquivo privado no GitHub.</p>
+        <div class="form-grid">
+          <div class="field"><label for="ghOwner">Owner</label><input id="ghOwner" value="hamadsales" autocomplete="off"></div>
+          <div class="field"><label for="ghRepo">Repositório</label><input id="ghRepo" value="edital-sync-data" autocomplete="off"></div>
+        </div>
+        <div class="field"><label for="ghPath">Caminho do arquivo</label><input id="ghPath" value="data/edital.json" autocomplete="off"></div>
+        <div class="field"><label for="ghToken">Fine-grained Personal Access Token</label><input id="ghToken" type="password" placeholder="Cole seu token do GitHub" autocomplete="new-password" spellcheck="false"></div>
+        <div class="row" style="flex-wrap:wrap">
+          <button class="btn secondary" id="saveGhConfig">Salvar configurações</button>
+          <button class="btn" id="githubButton">↻ Sincronizar</button>
+        </div>
+        <p class="small" id="githubStatus" role="status" aria-live="polite" style="margin:12px 0 0">Verificando configuração...</p>
+        <p class="bottom-note">O token é salvo somente neste navegador, na chave <code>edital_gh_config</code>, e não é incluído no JSON de estudos. Um token guardado no navegador pode ser acessado por alguém que tenha acesso ao dispositivo ou ao próprio navegador. Restrinja-o ao repositório <strong>edital-sync-data</strong>, conceda apenas permissão de Contents (read/write) e defina uma expiração.</p>
+      </div>
+      <div class="card">
+        <h2>Backup manual</h2>
+        <div class="row" style="flex-wrap:wrap">
+          <button class="btn secondary" id="exportButton">Exportar JSON</button>
+          <label class="btn secondary" for="importFile" style="margin:0">Importar JSON</label>
+          <input id="importFile" type="file" accept="application/json" hidden>
+        </div>
+        <p class="bottom-note">Use os backups para guardar uma cópia independente dos dados. A sincronização com GitHub não substitui a recomendação de manter backups.</p>
+      </div>
+      <div class="card">
+        <h2>Regras das revisões</h2>
+        <div id="reviewRules"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- JANELA SOBREPOSTA: DETALHES DO DESEMPENHO DE UM DIA -->
+<div class="modal-backdrop" id="dayModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="row"><div><h2 id="modalTitle">Desempenho do dia</h2><p class="small" id="modalDate"></p></div><button class="btn secondary" id="closeModal" aria-label="Fechar">✕</button></div>
+    <div class="modal-grid">
+      <div class="modal-stat"><span class="small">Questões feitas</span><strong id="modalTotal">0</strong><span class="small" id="modalTotalPct">—</span></div>
+      <div class="modal-stat"><span class="small">Acertos</span><strong id="modalCorrect">0</strong><span class="small" id="modalCorrectPct">0%</span></div>
+      <div class="modal-stat"><span class="small">Erros</span><strong id="modalWrong">0</strong><span class="small" id="modalWrongPct">0%</span></div>
+      <div class="modal-stat"><span class="small">Aproveitamento</span><strong id="modalAccuracy">—</strong><span class="small">Acertos ÷ (acertos + erros)</span></div>
+    </div>
+    <div id="modalBreakdown"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   2. CONFIGURAÇÕES E MODELO DE DADOS
+   ========================================================= */
+
+// Ano do calendário: começa em 24/12/2026 e termina em 13/03/2027.
+const CALENDAR_START = "2026-12-24";
+const CALENDAR_END = "2027-03-13";
+const DAILY_GOAL = 100;
+
+// As revisões usam meses de calendário (não uma quantidade fixa de dias).
+const REVIEW_STEPS = [
+  {label:"Revisão 01", description:"Após 1 dia", addDays:1},
+  {label:"Revisão 02", description:"Após 1 semana", addDays:7},
+  {label:"Revisão 03", description:"Após 2 semanas", addDays:14},
+  {label:"Revisão 04", description:"Após 1 mês", addMonths:1},
+  {label:"Revisão 05", description:"Após 1 mês e 2 semanas", addMonths:1, addDays:14},
+  {label:"Revisão 06", description:"Após 2 meses", addMonths:2}
+];
+
+const SUBJECTS = [
+  "Português",
+  "Direito Penal",
+  "Direito Processual Penal",
+  "Direito Processual Civil",
+  "Direito Constitucional",
+  "Estatuto dos Servidores do Estado de São Paulo",
+  "Lei de Improbidade Administrativa",
+  "Teletrabalho",
+  "Eproc",
+  "Plano de Carreira dos Servidores do TJSP",
+  "Estatuto da Pessoa com Deficiência",
+  "Matemática",
+  "Informática",
+  "Lei dos Juizados Especiais Cíveis e Criminais",
+  "Juizados Especiais da Fazenda Pública",
+  "Raciocínio Lógico"
+];
+
+// Tópicos transcritos da imagem enviada para Português.
+const PORTUGUESE_TOPICS = [
+  "Análise, compreensão e interpretação de diversos tipos de textos verbais, não verbais, literários e não literários.",
+  "Informações literais e inferências possíveis.",
+  "Ponto de vista do autor.",
+  "Estruturação do texto: relações entre ideias; recursos de coesão.",
+  "Significação contextual de palavras e expressões.",
+  "Sinônimos e antônimos.",
+  "Sentido próprio e figurado das palavras.",
+  "Classes de palavras: emprego e sentido que imprimem às relações que estabelecem: substantivo, adjetivo, artigo, numeral, pronome, verbo, advérbio, preposição e conjunção.",
+  "Concordância verbal e nominal.",
+  "Regência verbal e nominal.",
+  "Colocação pronominal.",
+  "Crase.",
+  "Pontuação."
+];
+
+// A imagem recebida contém uma única lista de 13 tópicos de Matemática/RLM.
+// A mesma lista fica disponível nas duas matérias, sem acrescentar conteúdo externo.
+const MATH_RLM_TOPICS = [
+  "Operações com números reais.",
+  "Mínimo múltiplo comum e máximo divisor comum.",
+  "Razão e proporção.",
+  "Porcentagem.",
+  "Regra de três simples e composta.",
+  "Média aritmética simples e ponderada.",
+  "Juros simples.",
+  "Equação do 1.º e 2.º graus.",
+  "Sistema de equações do 1.º grau.",
+  "Relação entre grandezas: tabelas e gráficos.",
+  "Sistemas de medidas usuais.",
+  "Noções de geometria: forma, perímetro, área, volume, ângulo, teorema de Pitágoras.",
+  "Resolução de situações-problema."
+];
+
+// Informática organizada em assunto principal e subtópicos menores,
+// seguindo a redação do conteúdo programático que você enviou.
+const INFORMATICS_TOPICS = {
+  "Windows 10 ou superior": [
+    "Conceito de pastas", "Diretórios", "Arquivos", "Atalhos", "Área de trabalho",
+    "Área de transferência", "Manipulação de arquivos e pastas", "Uso dos menus",
+    "Programas e aplicativos", "Interação com o conjunto de aplicativos do Microsoft 365"
+  ],
+  "MS-Word": [
+    "Estrutura básica dos documentos", "Edição e formatação de textos", "Cabeçalhos",
+    "Parágrafos", "Fontes", "Colunas", "Marcadores simbólicos e numéricos", "Tabelas",
+    "Impressão", "Controle de quebras e numeração de páginas", "Legendas", "Índices",
+    "Inserção de objetos", "Campos predefinidos", "Caixas de texto"
+  ],
+  "MS-Excel": [
+    "Estrutura básica das planilhas", "Conceitos de células, linhas e colunas", "Pastas e gráficos",
+    "Elaboração de tabelas e gráficos", "Uso de fórmulas, funções e macros", "Impressão",
+    "Inserção de objetos", "Campos predefinidos", "Controle de quebras e numeração de páginas",
+    "Obtenção de dados externos", "Classificação de dados"
+  ],
+  "Correio Eletrônico": [
+    "Uso de correio eletrônico", "Preparo e envio de mensagens", "Anexação de arquivos"
+  ],
+  "Internet": [
+    "Navegação na internet", "Conceitos de URL", "Links", "Sites", "Busca na internet",
+    "Impressão de páginas"
+  ],
+  "MS Teams": [
+    "Chats", "Chamadas de áudio e vídeo", "Criação de grupos", "Trabalho em equipe",
+    "Colaboração: Word, Excel, PowerPoint, SharePoint e OneNote",
+    "Agendamento de reuniões", "Gravação de reuniões"
+  ],
+  "OneDrive": [
+    "Armazenamento de arquivos", "Compartilhamento de arquivos"
+  ]
+};
+
+// Cada item de Informática entra também na rotação das revisões diárias.
+const ALL_INFORMATICS_SUBTOPICS = Object.entries(INFORMATICS_TOPICS).flatMap(([topic, subtTopics]) =>
+  subtTopics.map(subtopic => ({topic, subtopic}))
+);
+
+// Divisões fornecidas para o Artigo 5º. A grafia dos intervalos foi mantida.
+const CONSTITUTION_ART5_SUBTOPICS = [
+  "Caput", "Inciso I a III", "Inciso IV a XVI", "Inciso XVII a XXI",
+  "Inciso XXII a XXXI", "Inciso XXXII a XXXVI", "Inciso XXXVII a LXVII",
+  "Inciso XXXVIII a XXXVIII", "Inciso XXXIX a XLIV", "Inciso XLX a L",
+  "Inciso LI a LX", "Inciso LXI a LXVII", "Inciso LXVIII a LXXIII",
+  "Inciso LXXIV a LXXIX"
+];
+const CONSTITUTION_ARTICLES = ["Artigo 5º", "Artigos 6º ao 13", "Artigos 37 ao 41", "Artigo 92"];
+
+// Matérias cujo assunto é digitado como número ou intervalo de artigos.
+const ARTICLE_SUBJECTS = [
+  "Direito Penal", "Direito Processual Penal", "Direito Processual Civil",
+  "Estatuto dos Servidores do Estado de São Paulo", "Lei de Improbidade Administrativa",
+  "Estatuto da Pessoa com Deficiência", "Lei dos Juizados Especiais Cíveis e Criminais",
+  "Juizados Especiais da Fazenda Pública"
+];
+const FIXED_TOPIC_SUBJECTS = {
+  "Eproc": ["EPROC"],
+  "Teletrabalho": ["TELETRABALHO"],
+  "Plano de Carreira dos Servidores do TJSP": ["PLANO DE CARREIRAS TJSP"]
+};
+
+const STORAGE_KEY = "edital_state_v1";
+const LEGACY_STORAGE_KEY = "meuEdital_estudos_v1";
+const GH_CONFIG_KEY = "edital_gh_config";
+const GH_DEFAULT_CONFIG = {owner:"hamadsales",repo:"edital-sync-data",path:"data/edital.json",token:""};
+
+let data = loadData();
+let selectedFilter = "Todas";
+
+// Formata data no padrão ISO local sem deslocamento de fuso horário.
+function localISO(date = new Date()){
+  const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");
+  return `${y}-${m}-${d}`;
+}
+function parseISO(iso){const [y,m,d]=iso.split("-").map(Number);return new Date(y,m-1,d,12,0,0)}
+function formatDate(iso){return parseISO(iso).toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"})}
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function normaliseAppState(source){
+  // Aceita o formato atual dentro de materias e também o formato anterior,
+  // para que a atualização não descarte os estudos já cadastrados.
+  const state=(source&&source.materias&&typeof source.materias==="object")?source.materias:source;
+  return {
+    subjects:SUBJECTS,
+    studies:Array.isArray(state?.studies)?state.studies:[],
+    logs:state?.logs&&typeof state.logs==="object"?state.logs:{},
+    dailyReviews:state?.dailyReviews&&typeof state.dailyReviews==="object"?state.dailyReviews:{},
+    updatedAt:source?.updatedAt||state?.updatedAt||null
+  };
+}
+function loadData(){
+  try{
+    const current=localStorage.getItem(STORAGE_KEY);
+    if(current){
+      const parsed=JSON.parse(current);
+      if(parsed&&parsed.version===1&&parsed.materias)return normaliseAppState(parsed);
+      return normaliseAppState(parsed);
+    }
+    // Migração automática da chave usada na primeira versão do site.
+    const legacy=localStorage.getItem(LEGACY_STORAGE_KEY);
+    if(legacy){
+      const migrated=normaliseAppState(JSON.parse(legacy));
+      // O conteúdo antigo já existia localmente; recebe timestamp de migração.
+      migrated.updatedAt=migrated.updatedAt||new Date().toISOString();
+      return migrated;
+    }
+  }catch(error){console.warn("Não foi possível ler os dados salvos.",error)}
+  return {subjects:SUBJECTS,studies:[],logs:{},dailyReviews:{},updatedAt:null};
+}
+function buildStatePayload(){
+  // O objeto materias contém o estado completo necessário para reconstruir o site.
+  return {
+    version:1,
+    updatedAt:data.updatedAt||null,
+    materias:{
+      subjects:SUBJECTS,
+      studies:data.studies,
+      logs:data.logs,
+      dailyReviews:data.dailyReviews||{}
+    }
+  };
+}
+function saveData(){
+  // Toda alteração de matéria, grupo, revisão ou questão renova o timestamp ISO.
+  data.updatedAt=new Date().toISOString();
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(buildStatePayload()));
+}
+function persistPayloadWithoutTouch(payload){
+  // Ao baixar a cópia mais recente do GitHub, preserva o updatedAt remoto original.
+  data=normaliseAppState(payload);
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(payload));
+}
+
+// Adiciona dias ou meses preservando a data sempre que possível.
+// Ex.: 31 de janeiro + 1 mês resulta no último dia de fevereiro.
+function addToDate(iso,days=0,months=0){
+  const original=parseISO(iso),day=original.getDate();
+  const result=new Date(original.getFullYear(),original.getMonth()+months,1,12);
+  const lastDay=new Date(result.getFullYear(),result.getMonth()+1,0).getDate();
+  result.setDate(Math.min(day,lastDay)+days);
+  return localISO(result);
+}
+function dueDates(studyDate){
+  return REVIEW_STEPS.map(step=>addToDate(studyDate,step.addDays||0,step.addMonths||0));
+}
+function getDayLog(iso){return data.logs[iso]||[]}
+function dayTotals(iso){
+  return getDayLog(iso).reduce((sum,item)=>({
+    questions:sum.questions+item.questions,
+    correct:sum.correct+item.correct,
+    wrong:sum.wrong+item.wrong
+  }),{questions:0,correct:0,wrong:0});
+}
+
+/* =========================================================
+   3. NAVEGAÇÃO ENTRE AS ABAS
+   ========================================================= */
+document.querySelectorAll(".tab").forEach(button=>{
+  button.addEventListener("click",()=>{
+    document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b===button));
+    document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===`view-${button.dataset.view}`));
+    renderAll();
+  });
+});
+
+/* =========================================================
+   4. PREENCHIMENTO DOS CAMPOS E CADASTRO DE ESTUDOS
+   ========================================================= */
+function fillSubjectSelects(){
+  ["studySubject","logSubject"].forEach(id=>{
+    const select=document.getElementById(id),current=select.value;
+    select.innerHTML=SUBJECTS.map(subject=>`<option value="${escapeHTML(subject)}">${escapeHTML(subject)}</option>`).join("");
+    if(current && SUBJECTS.includes(current))select.value=current;
+  });
+  data.subjects=SUBJECTS;
+}
+
+// Define qual controle de Artigo/Assunto usar conforme a matéria selecionada.
+function topicControlMarkup(prefix,subject){
+  const topics=(subject==="Português")?PORTUGUESE_TOPICS:
+    (subject==="Matemática"||subject==="Raciocínio Lógico")?MATH_RLM_TOPICS:
+    subject==="Informática"?Object.keys(INFORMATICS_TOPICS):
+    subject==="Direito Constitucional"?CONSTITUTION_ARTICLES:
+    FIXED_TOPIC_SUBJECTS[subject]||null;
+
+  if(topics){
+    const options=topics.map(topic=>`<option value="${escapeHTML(topic)}">${escapeHTML(topic)}</option>`).join("");
+    const hasSubtopic=subject==="Informática"||subject==="Direito Constitucional";
+    return `<div class="field"><label for="${prefix}ArticleGroup">Artigo/Assunto</label><select id="${prefix}ArticleGroup">${options}</select></div>`+
+      (hasSubtopic?`<div class="field" id="${prefix}SubtopicField" hidden><label for="${prefix}Subtopic">Subtópico (opcional)</label><select id="${prefix}Subtopic"><option value="">Nenhum subtópico</option></select></div>`:"");
+  }
+
+  // Para as demais matérias jurídicas, o usuário informa o artigo ou intervalo estudado.
+  return `<div class="field"><label for="${prefix}ArticleGroup">Artigo/Assunto</label><input id="${prefix}ArticleGroup" placeholder="Informe o artigo (ex.: Art. 293 a 305)"></div>`;
+}
+
+function renderSubtopicOptions(prefix){
+  const subject=document.getElementById(prefix==="study"?"studySubject":"logSubject").value;
+  const articleSelect=document.getElementById(`${prefix}ArticleGroup`);
+  const field=document.getElementById(`${prefix}SubtopicField`);
+  const subtopicSelect=document.getElementById(`${prefix}Subtopic`);
+  if(!field||!articleSelect||!subtopicSelect)return;
+
+  let options=[];
+  if(subject==="Informática") options=INFORMATICS_TOPICS[articleSelect.value]||[];
+  if(subject==="Direito Constitucional"&&articleSelect.value==="Artigo 5º") options=CONSTITUTION_ART5_SUBTOPICS;
+  const previous=subtopicSelect.value;
+  subtopicSelect.innerHTML=`<option value="">Nenhum subtópico</option>`+
+    options.map(item=>`<option value="${escapeHTML(item)}">${escapeHTML(item)}</option>`).join("");
+  if(options.includes(previous))subtopicSelect.value=previous;
+  field.hidden=options.length===0;
+}
+
+function renderTopicControls(prefix,preserve=true){
+  const subject=document.getElementById(prefix==="study"?"studySubject":"logSubject").value;
+  const container=document.getElementById(prefix==="study"?"studyTopicFields":"logTopicFields");
+  const oldArticle=document.getElementById(`${prefix}ArticleGroup`);
+  const oldSubtopic=document.getElementById(`${prefix}Subtopic`);
+  const oldValue=preserve&&oldArticle?oldArticle.value:"";
+  const oldSubValue=preserve&&oldSubtopic?oldSubtopic.value:"";
+  container.innerHTML=topicControlMarkup(prefix,subject);
+  const articleSelect=document.getElementById(`${prefix}ArticleGroup`);
+  if(articleSelect&&articleSelect.tagName==="SELECT"&&oldValue&&[...articleSelect.options].some(o=>o.value===oldValue))articleSelect.value=oldValue;
+  if(articleSelect&&articleSelect.tagName==="SELECT"){
+    articleSelect.addEventListener("change",()=>renderSubtopicOptions(prefix));
+    renderSubtopicOptions(prefix);
+  }
+  const sub=document.getElementById(`${prefix}Subtopic`);
+  if(sub&&oldSubValue&&[...sub.options].some(o=>o.value===oldSubValue))sub.value=oldSubValue;
+}
+
+function currentTopic(prefix){
+  const article=document.getElementById(`${prefix}ArticleGroup`);
+  return article?article.value.trim():"";
+}
+function currentSubtopic(prefix){
+  const sub=document.getElementById(`${prefix}Subtopic`);
+  const field=document.getElementById(`${prefix}SubtopicField`);
+  return sub&&field&&!field.hidden?sub.value:"";
+}
+
+document.getElementById("studySubject").addEventListener("change",()=>renderTopicControls("study",false));
+document.getElementById("logSubject").addEventListener("change",()=>renderTopicControls("log",false));
+document.getElementById("studyDate").value=localISO();
+
+// Registra grupo de artigos/tópico e gera as seis datas de revisão.
+document.getElementById("addStudy").addEventListener("click",()=>{
+  const subject=document.getElementById("studySubject").value;
+  const date=document.getElementById("studyDate").value;
+  const group=currentTopic("study");
+  const subtopic=currentSubtopic("study");
+  const notes=document.getElementById("articleNotes").value.trim();
+  if(!group){alert("Selecione ou informe o artigo/assunto estudado.");return}
+  if(!date){alert("Informe a data do estudo.");return}
+  const id=(crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()));
+  const dates=dueDates(date);
+  data.studies.push({id,subject,group,subtopic,notes,studyDate:date,reviews:REVIEW_STEPS.map((step,index)=>({date:dates[index],done:false,doneDate:null}))});
+  saveData();
+  document.getElementById("articleNotes").value="";
+  renderAll();
+  alert("Grupo de artigos/tópico adicionado e seis revisões programadas.");
+});
+
+/* =========================================================
+   5. LANÇAMENTO DE QUESTÕES POR MATÉRIA E ASSUNTO
+   ========================================================= */
+document.getElementById("saveLog").addEventListener("click",()=>{
+  const subject=document.getElementById("logSubject").value;
+  const topic=currentTopic("log");
+  const subtopic=currentSubtopic("log");
+  const questions=Number(document.getElementById("logQuestions").value);
+  const correct=Number(document.getElementById("logCorrect").value);
+  const wrong=Number(document.getElementById("logWrong").value);
+  if(!topic){alert("Selecione ou informe o Artigo/Assunto das questões.");return}
+  if(!Number.isInteger(questions)||!Number.isInteger(correct)||!Number.isInteger(wrong)||questions<0||correct<0||wrong<0){
+    alert("Informe quantidades inteiras e não negativas.");return;
+  }
+  if(correct+wrong>questions){alert("Acertos + erros não podem ultrapassar o total de questões.");return}
+  if(questions===0){alert("Informe pelo menos uma questão.");return}
+  const today=localISO();
+  if(!data.logs[today])data.logs[today]=[];
+  data.logs[today].push({id:String(Date.now()+Math.random()),subject,topic,subtopic,questions,correct,wrong});
+  saveData();
+  ["logQuestions","logCorrect","logWrong"].forEach(id=>document.getElementById(id).value=0);
+  renderAll();
+});
+function deleteLog(id){
+  const today=localISO();
+  data.logs[today]=(data.logs[today]||[]).filter(item=>item.id!==id);
+  if(!data.logs[today].length)delete data.logs[today];
+  saveData();renderAll();
+}
+function getTopicQuestionCount(subject,topic){
+  return Object.values(data.logs).flat().reduce((total,item)=>
+    total+(item.subject===subject&&item.topic===topic?Number(item.questions)||0:0),0);
+}
+
+/* =========================================================
+   6. REVISÕES: IDENTIFICA O QUE ESTÁ VENCENDO E MARCA CONCLUSÃO
+   ========================================================= */
+function reviewDueList(iso){
+  const result=[];
+  data.studies.forEach(study=>{
+    study.reviews.forEach((review,index)=>{
+      if(review.date===iso&&!review.done)result.push({study,index,review});
+    });
+  });
+  return result;
+}
+function markReviewDone(studyId,index){
+  const study=data.studies.find(s=>s.id===studyId);
+  if(!study)return;
+  study.reviews[index].done=true;
+  study.reviews[index].doneDate=localISO();
+  saveData();renderAll();
+}
+// Escolhe dois focos diários previsíveis: um tópico de Português e um subtópico de Informática.
+// A rotação muda diariamente e a conclusão de cada dia é salva separadamente.
+function dailyTopicSuggestions(iso){
+  const date=parseISO(iso);
+  const offset=Math.floor((Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())-Date.UTC(2026,11,24))/86400000);
+  const positiveOffset=((offset%PORTUGUESE_TOPICS.length)+PORTUGUESE_TOPICS.length)%PORTUGUESE_TOPICS.length;
+  const itOffset=((offset%ALL_INFORMATICS_SUBTOPICS.length)+ALL_INFORMATICS_SUBTOPICS.length)%ALL_INFORMATICS_SUBTOPICS.length;
+  return {
+    portuguese:PORTUGUESE_TOPICS[positiveOffset],
+    informatics:ALL_INFORMATICS_SUBTOPICS[itOffset]
+  };
+}
+function markDailyReviewDone(kind){
+  const today=localISO();
+  if(!data.dailyReviews[today])data.dailyReviews[today]={};
+  data.dailyReviews[today][kind]=true;
+  saveData();renderAll();
+}
+
+function renderToday(){
+  const today=localISO(),due=reviewDueList(today),suggestions=dailyTopicSuggestions(today);
+  const dailyStatus=data.dailyReviews[today]||{};
+  const dailyPending=(dailyStatus.portuguese?0:1)+(dailyStatus.informatics?0:1);
+  document.getElementById("reviewSubtitle").textContent=`Revisões programadas para ${formatDate(today)}.`;
+  document.getElementById("dueCount").textContent=`${due.length+dailyPending} pendente${due.length+dailyPending===1?"":"s"}`;
+
+  const scheduledHTML=due.map(({study,index})=>`
+    <div class="review-item">
+      <div><div class="group-title">${escapeHTML(study.group)}</div>
+      <div class="small">${escapeHTML(study.subject)}${study.subtopic?` · ${escapeHTML(study.subtopic)}`:""} · ${REVIEW_STEPS[index].label}</div>
+      ${study.notes?`<div class="small">${escapeHTML(study.notes)}</div>`:""}</div>
+      <button class="btn" onclick="markReviewDone('${study.id}',${index})">Concluir</button>
+    </div>`).join("");
+  const dailyHTML=`<h3 style="margin:15px 0 3px">Revisões diárias</h3>
+    <div class="review-item"><div><div class="group-title">Português</div><div class="small">${escapeHTML(suggestions.portuguese)}</div></div>
+    ${dailyStatus.portuguese?`<span class="tag done">Concluída ✓</span>`:`<button class="btn" onclick="markDailyReviewDone('portuguese')">Concluir</button>`}</div>
+    <div class="review-item"><div><div class="group-title">Informática · ${escapeHTML(suggestions.informatics.topic)}</div><div class="small">${escapeHTML(suggestions.informatics.subtopic)}</div></div>
+    ${dailyStatus.informatics?`<span class="tag done">Concluída ✓</span>`:`<button class="btn" onclick="markDailyReviewDone('informatics')">Concluir</button>`}</div>`;
+  document.getElementById("todayReviews").innerHTML=(scheduledHTML||`<div class="empty">Nenhuma revisão espaçada programada para hoje.</div>`)+dailyHTML;
+
+  const totals=dayTotals(today),percent=Math.min(100,totals.questions/DAILY_GOAL*100);
+  document.getElementById("todayQuestions").textContent=totals.questions;
+  document.getElementById("remainingQuestions").textContent=Math.max(0,DAILY_GOAL-totals.questions);
+  document.getElementById("goalPercent").textContent=`${Math.round(percent)}%`;
+  document.getElementById("goalBar").style.width=`${percent}%`;
+  document.getElementById("todayLogs").innerHTML=(getDayLog(today).length?`
+    <hr><h3>Lançamentos de hoje</h3>`+getDayLog(today).map(item=>`
+      <div class="review-item"><div><strong>${escapeHTML(item.subject)}</strong><div class="small">${escapeHTML(item.topic||"Assunto não informado")}${item.subtopic?` · ${escapeHTML(item.subtopic)}`:""}</div><div class="small">${item.questions} questões · ${item.correct} acertos · ${item.wrong} erros</div></div>
+      <button class="btn danger" onclick="deleteLog('${item.id}')">Excluir</button></div>`).join(""):`<div class="bottom-note">Nenhum lançamento registrado hoje.</div>`);
+}
+
+/* =========================================================
+   7. LISTA DE GRUPOS DE ARTIGOS E STATUS DAS REVISÕES
+   ========================================================= */
+function renderGroups(){
+  const filters=["Todas",...SUBJECTS];
+  document.getElementById("subjectFilters").innerHTML=filters.map(subject=>`<button class="subject-chip ${selectedFilter===subject?"active":""}" data-filter="${escapeHTML(subject)}">${escapeHTML(subject)}</button>`).join("");
+  document.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{selectedFilter=button.dataset.filter;renderGroups()}));
+  const studies=data.studies.filter(study=>selectedFilter==="Todas"||study.subject===selectedFilter).sort((a,b)=>b.studyDate.localeCompare(a.studyDate));
+  document.getElementById("studyGroups").innerHTML=studies.length?studies.map(study=>{
+    const topicQuestions=getTopicQuestionCount(study.subject,study.group);
+    return `<div class="group">
+      <div class="row"><div><div class="group-title">${escapeHTML(study.group)}</div><div class="small">${escapeHTML(study.subject)} · Estudado em ${formatDate(study.studyDate)}</div></div>
+      <button class="btn danger" onclick="deleteStudy('${study.id}')">Excluir</button></div>
+      ${study.subtopic?`<div class="small" style="margin-top:6px">Subtópico: ${escapeHTML(study.subtopic)}</div>`:""}
+      ${study.notes?`<p class="small" style="margin:8px 0">${escapeHTML(study.notes)}</p>`:""}
+      <div class="tag">${topicQuestions} questões no tópico</div>
+      <div style="margin-top:8px">${study.reviews.map((review,index)=>`<span class="tag ${review.done?"done":review.date<=localISO()?"due":""}">${REVIEW_STEPS[index].label}: ${formatDate(review.date)} ${review.done?"✓":""}</span>`).join("")}</div>
+    </div>`;
+  }).join(""):`<div class="empty">Nenhum grupo cadastrado nesta matéria.</div>`;
+}
+function deleteStudy(id){
+  if(!confirm("Excluir este grupo e todas as revisões vinculadas?"))return;
+  data.studies=data.studies.filter(s=>s.id!==id);saveData();renderAll();
+}
+
+/* =========================================================
+   8. CALENDÁRIO DO PERÍODO SOLICITADO E JANELA DE DETALHES
+   ========================================================= */
+const monthNames=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+function renderCalendar(){
+  const start=parseISO(CALENDAR_START),end=parseISO(CALENDAR_END);
+  let html="",cursor=new Date(start.getFullYear(),start.getMonth(),1,12);
+  const weekdays=["D","S","T","Q","Q","S","S"];
+  while(cursor<=end){
+    const year=cursor.getFullYear(),month=cursor.getMonth();
+    html+=`<div class="month-title">${monthNames[month][0].toUpperCase()+monthNames[month].slice(1)} de ${year}</div><div class="calendar">`;
+    html+=weekdays.map(d=>`<div class="calendar-head">${d}</div>`).join("");
+    const firstDay=new Date(year,month,1,12).getDay(),daysInMonth=new Date(year,month+1,0).getDate();
+    for(let i=0;i<firstDay;i++)html+=`<div class="day outside"></div>`;
+    for(let day=1;day<=daysInMonth;day++){
+      const date=new Date(year,month,day,12),iso=localISO(date);
+      if(iso<CALENDAR_START||iso>CALENDAR_END){html+=`<div class="day outside"></div>`;continue}
+      const totals=dayTotals(iso),isToday=iso===localISO();
+      html+=`<button class="day ${isToday?"today":""}" data-day="${iso}">
+        <span class="num">${day}</span><span class="dot">${totals.questions?`${totals.questions} questões`:"—"}</span></button>`;
+    }
+    const used=(firstDay+daysInMonth)%7;
+    if(used)for(let i=used;i<7;i++)html+=`<div class="day outside"></div>`;
+    html+="</div>";
+    cursor=new Date(year,month+1,1,12);
+  }
+  document.getElementById("calendarMonths").innerHTML=html;
+  document.querySelectorAll("[data-day]").forEach(button=>button.addEventListener("click",()=>openDayModal(button.dataset.day)));
+}
+function openDayModal(iso){
+  const totals=dayTotals(iso),answered=totals.correct+totals.wrong;
+  const pct=(value,base)=>base?`${(value/base*100).toFixed(1).replace(".",",")}%`:"0%";
+  document.getElementById("modalTitle").textContent="Desempenho do dia";
+  document.getElementById("modalDate").textContent=formatDate(iso);
+  document.getElementById("modalTotal").textContent=totals.questions;
+  document.getElementById("modalTotalPct").textContent=`${pct(totals.questions,DAILY_GOAL)} da meta diária de 100`;
+  document.getElementById("modalCorrect").textContent=totals.correct;
+  document.getElementById("modalCorrectPct").textContent=`${pct(totals.correct,totals.questions)} do total de questões`;
+  document.getElementById("modalWrong").textContent=totals.wrong;
+  document.getElementById("modalWrongPct").textContent=`${pct(totals.wrong,totals.questions)} do total de questões`;
+  document.getElementById("modalAccuracy").textContent=answered?pct(totals.correct,answered):"—";
+  const logs=getDayLog(iso);
+  document.getElementById("modalBreakdown").innerHTML=logs.length?`<hr><h3>Por matéria</h3>`+logs.map(item=>`
+    <div class="review-item"><div><strong>${escapeHTML(item.subject)}</strong><div class="small">${escapeHTML(item.topic||"Assunto não informado")}${item.subtopic?` · ${escapeHTML(item.subtopic)}`:""}</div><div class="small">${item.questions} questões · ${item.correct} acertos · ${item.wrong} erros</div></div>
+    <div class="small" style="text-align:right">Acertos: ${pct(item.correct,item.questions)}<br>Erros: ${pct(item.wrong,item.questions)}</div></div>`).join(""):`<div class="empty">Nenhuma questão registrada neste dia.</div>`;
+  document.getElementById("dayModal").classList.add("open");
+}
+function closeModal(){document.getElementById("dayModal").classList.remove("open")}
+document.getElementById("closeModal").addEventListener("click",closeModal);
+document.getElementById("dayModal").addEventListener("click",event=>{if(event.target.id==="dayModal")closeModal()});
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeModal()});
+
+/* =========================================================
+   9. BACKUP, CONFIGURAÇÃO LOCAL E SINCRONIZAÇÃO COM GITHUB
+   ========================================================= */
+
+// A configuração do GitHub é separada dos dados de estudo e nunca entra no backup.
+function loadGhConfig(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(GH_CONFIG_KEY)||"{}");
+    return {...GH_DEFAULT_CONFIG,...saved};
+  }catch(error){return {...GH_DEFAULT_CONFIG}}
+}
+let ghConfig=loadGhConfig();
+let syncInProgress=false;
+let lastSuccessfulSync=null;
+function fillGhConfigForm(){
+  document.getElementById("ghOwner").value=ghConfig.owner||GH_DEFAULT_CONFIG.owner;
+  document.getElementById("ghRepo").value=ghConfig.repo||GH_DEFAULT_CONFIG.repo;
+  document.getElementById("ghPath").value=ghConfig.path||GH_DEFAULT_CONFIG.path;
+  document.getElementById("ghToken").value=ghConfig.token||"";
+  updateSyncStatus(ghConfig.token?"Pronto para sincronizar.":"Configure e salve seu token para ativar a sincronização.");
+}
+function updateSyncStatus(message,state="neutral"){
+  const element=document.getElementById("githubStatus");
+  if(!element)return;
+  element.textContent=message;
+  element.style.color=state==="ok"?"var(--green)":state==="error"?"var(--red)":state==="busy"?"var(--yellow)":"var(--muted)";
+}
+// Lê os campos visíveis e grava a configuração. O botão Sincronizar também
+// chama esta função, evitando que o usuário esqueça de salvar o token antes.
+function saveGhConfigFromForm(showStatus=true){
+  const next={
+    owner:document.getElementById("ghOwner").value.trim(),
+    repo:document.getElementById("ghRepo").value.trim(),
+    path:document.getElementById("ghPath").value.trim().replace(/^\/+/,""),
+    token:document.getElementById("ghToken").value.trim()
+  };
+  if(!next.owner||!next.repo||!next.path){
+    if(showStatus)alert("Preencha Owner, Repositório e Caminho do arquivo.");
+    return false;
+  }
+  try{
+    localStorage.setItem(GH_CONFIG_KEY,JSON.stringify(next));
+    ghConfig=next;
+    if(showStatus){
+      updateSyncStatus(ghConfig.token?"Configurações salvas neste navegador. Pronto para sincronizar.":"Configurações salvas, mas o token está vazio.",ghConfig.token?"ok":"error");
+    }
+    return true;
+  }catch(error){
+    if(showStatus)updateSyncStatus("Não foi possível salvar a configuração neste navegador. Verifique as permissões de armazenamento.","error");
+    return false;
+  }
+}
+document.getElementById("saveGhConfig").addEventListener("click",()=>saveGhConfigFromForm(true));
+
+// Base64 do GitHub representa bytes. Estas funções convertem UTF-8 corretamente
+// para preservar acentos e caracteres especiais do português.
+function decodeBase64Utf8(base64){
+  const binary=atob(String(base64).replace(/\s/g,""));
+  const bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  return new TextDecoder("utf-8").decode(bytes);
+}
+function encodeUtf8Base64(text){
+  const bytes=new TextEncoder().encode(text);
+  let binary="";
+  const chunkSize=0x8000;
+  for(let i=0;i<bytes.length;i+=chunkSize){
+    binary+=String.fromCharCode(...bytes.subarray(i,i+chunkSize));
+  }
+  return btoa(binary);
+}
+function githubFileUrl(){
+  const encodedPath=ghConfig.path.split("/").map(encodeURIComponent).join("/");
+  return `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${encodedPath}`;
+}
+async function githubRequest(url,options={}){
+  const response=await fetch(url,{
+    ...options,
+    headers:{
+      "Authorization":`Bearer ${ghConfig.token}`,
+      "Accept":"application/vnd.github+json",
+      "X-GitHub-Api-Version":"2022-11-28",
+      ...(options.headers||{})
+    }
+  });
+  let body=null;
+  try{body=await response.json()}catch(error){body={}}
+  if(!response.ok){
+    const error=new Error(body.message||`GitHub respondeu com HTTP ${response.status}.`);
+    error.status=response.status;
+    throw error;
+  }
+  return body;
+}
+function validateRemotePayload(payload){
+  return Boolean(payload&&payload.version===1&&payload.materias&&typeof payload.materias==="object");
+}
+async function syncWithGitHub({silent=false}={}){
+  if(syncInProgress)return;
+  // Recarrega a configuração para refletir alterações salvas em outra aba.
+  ghConfig=loadGhConfig();
+  if(!ghConfig.token){
+    if(!silent)updateSyncStatus("Token não encontrado no armazenamento deste navegador. Cole o PAT e clique em Salvar configurações ou diretamente em Sincronizar.","error");
+    return;
+  }
+  if(!navigator.onLine){
+    updateSyncStatus("Offline — seus dados continuam salvos neste navegador.","error");
+    return;
+  }
+
+  syncInProgress=true;
+  const button=document.getElementById("githubButton");
+  button.disabled=true;
+  updateSyncStatus("Sincronizando com o GitHub...","busy");
+  try{
+    const url=githubFileUrl();
+    let remotePayload=null,remoteSha=null,remoteMissing=false;
+
+    // GET: baixa o JSON remoto e seu SHA para permitir atualização do arquivo.
+    try{
+      const remoteFile=await githubRequest(url,{method:"GET"});
+      remoteSha=remoteFile.sha;
+      const remoteText=decodeBase64Utf8(remoteFile.content||"");
+      remotePayload=JSON.parse(remoteText);
+      if(!validateRemotePayload(remotePayload))throw new Error("O JSON remoto não segue a estrutura version/updatedAt/materias esperada.");
+    }catch(error){
+      if(error.status===404)remoteMissing=true;
+      else throw error;
+    }
+
+    const localPayload=buildStatePayload();
+    const localTime=Date.parse(localPayload.updatedAt||"")||0;
+    const remoteTime=remotePayload?(Date.parse(remotePayload.updatedAt||"")||0):0;
+
+    // Se o servidor estiver mais atualizado, substitui o estado local e redesenha tudo.
+    if(remotePayload&&!remoteMissing&&remoteTime>localTime){
+      persistPayloadWithoutTouch(remotePayload);
+      renderAll();
+      lastSuccessfulSync=new Date();
+      updateSyncStatus(`Dados do GitHub recebidos. Última sincronização: ${lastSuccessfulSync.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}.`,"ok");
+      return;
+    }
+
+    // Se o local estiver mais recente, ou o arquivo ainda não existir, envia um PUT.
+    if(remoteMissing||localTime>remoteTime){
+      if(!data.updatedAt){
+        saveData(); // Gera updatedAt para a primeira publicação de dados locais.
+      }
+      const payloadToSend=buildStatePayload();
+      const body={
+        message:"Sincronização dos estudos — Meu Edital",
+        content:encodeUtf8Base64(JSON.stringify(payloadToSend,null,2))
+      };
+      if(remoteSha)body.sha=remoteSha;
+      await githubRequest(url,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+      lastSuccessfulSync=new Date();
+      updateSyncStatus(`Enviado ao GitHub. Última sincronização: ${lastSuccessfulSync.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}.`,"ok");
+      return;
+    }
+
+    // Timestamps iguais: os dois lados já representam a mesma versão temporal.
+    lastSuccessfulSync=new Date();
+    updateSyncStatus(`Já estava sincronizado. Última verificação: ${lastSuccessfulSync.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}.`,"ok");
+  }catch(error){
+    console.error("Falha na sincronização com GitHub:",error);
+    let message=error.message||"Falha desconhecida.";
+    if(error.status===401||error.status===403)message="Token inválido/expirado ou sem permissão de Contents (read/write).";
+    else if(error.status===409||error.status===422)message="Conflito ao atualizar o arquivo. Tente sincronizar novamente para obter o SHA atual.";
+    const networkFailure=error instanceof TypeError||!navigator.onLine;
+    updateSyncStatus(networkFailure?"Offline ou conexão indisponível — alterações mantidas localmente.":`Erro na sincronização: ${message}`,"error");
+  }finally{
+    syncInProgress=false;
+    button.disabled=false;
+  }
+}
+
+document.getElementById("githubButton").addEventListener("click",()=>{
+  // Salva automaticamente os campos visíveis antes de iniciar a sincronização.
+  if(!saveGhConfigFromForm(false)){
+    updateSyncStatus("Confira Owner, Repositório e Caminho do arquivo antes de sincronizar.","error");
+    return;
+  }
+  syncWithGitHub({silent:false});
+});
+
+// Tentativa silenciosa ao abrir o site e quando o usuário retorna à aba.
+// Não há bloqueio do uso offline: a rotina apenas atualiza o status se falhar.
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible")syncWithGitHub({silent:true});
+});
+window.addEventListener("online",()=>syncWithGitHub({silent:true}));
+
+// Exporta o mesmo envelope JSON usado pelo arquivo do repositório.
+document.getElementById("exportButton").addEventListener("click",()=>{
+  if(!data.updatedAt)saveData();
+  const blob=new Blob([JSON.stringify(buildStatePayload(),null,2)],{type:"application/json;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=`edital-backup-${localISO()}.json`;a.click();URL.revokeObjectURL(url);
+});
+
+document.getElementById("importFile").addEventListener("change",async event=>{
+  const file=event.target.files[0];if(!file)return;
+  try{
+    const imported=JSON.parse(await file.text());
+    const state=normaliseAppState(imported);
+    const hasExpectedShape=(imported&&imported.version===1&&imported.materias&&typeof imported.materias==="object")||
+      (Array.isArray(imported?.studies)&&imported?.logs&&typeof imported.logs==="object");
+    if(!hasExpectedShape)throw new Error("Formato inválido");
+    if(!confirm("Importar este backup substituirá os dados atuais neste navegador. Continuar?"))return;
+    data=state;
+    saveData();
+    fillSubjectSelects();renderAll();
+    alert("Backup importado com sucesso.");
+  }catch(error){alert("Não foi possível importar: arquivo inválido ou incompatível.")}
+  event.target.value="";
+});
+
+/* =========================================================
+   10. RENDERIZAÇÃO GERAL E ATUALIZAÇÃO AUTOMÁTICA À MEIA-NOITE
+   ========================================================= */
+function renderRules(){
+  document.getElementById("reviewRules").innerHTML=REVIEW_STEPS.map(step=>`<div class="review-item"><strong>${step.label}</strong><span class="small">${step.description}</span></div>`).join("");
+}
+function renderHeader(){
+  const now=new Date();
+  document.getElementById("todayText").textContent=now.toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"short"});
+  document.getElementById("clockText").textContent=now.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  // Data correta da prova: 14 de março de 2027.
+  const exam=new Date(2027,2,14,0,0,0);
+  const todayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate(),0,0,0);
+  const days=Math.ceil((exam-todayStart)/86400000);
+  document.getElementById("examCountdown").textContent=days>0?`Faltam ${days} dias para a prova`:days===0?"A prova é hoje":"Prova realizada há "+Math.abs(days)+" dias";
+}
+function renderAll(){
+  fillSubjectSelects();
+  if(!document.getElementById("studyArticleGroup"))renderTopicControls("study",false);
+  if(!document.getElementById("logArticleGroup"))renderTopicControls("log",false);
+  renderHeader();renderToday();renderGroups();renderCalendar();renderRules();
+}
+renderAll();
+fillGhConfigForm();
+// A primeira tentativa é silenciosa: a tela continua utilizável mesmo sem conexão.
+syncWithGitHub({silent:true});
+
+// Como os registros são associados à data local, a meta começa em zero
+// automaticamente quando a data muda. Este timer atualiza a tela após meia-noite.
+setInterval(()=>{
+  const current=localISO();
+  if(current!==window.lastRenderedDate){window.lastRenderedDate=current;renderAll()}
+  else renderHeader();
+},15000);
+window.lastRenderedDate=localISO();
+</script>
+
+
+<script>
+/* =========================================================
+   PWA: REGISTRO DO SERVICE WORKER
+   Mantém o aplicativo instalável e os arquivos essenciais offline.
+   Não altera o localStorage nem a lógica de sincronização com GitHub.
+   ========================================================= */
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
+      .catch(error => console.warn("Não foi possível registrar o modo offline do Meu Edital:", error));
+  });
+}
+</script>
+
+</body>
+</html>
