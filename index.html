@@ -61,6 +61,22 @@ label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
 .empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
 .review-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .review-item:last-child{border-bottom:0}
+
+.edital-subjects{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}
+.edital-subject{flex:0 0 auto;min-width:145px;max-width:210px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel2);color:var(--text)}
+.edital-subject.active{border-color:var(--purple);background:#46216b55}
+.edital-subject strong{display:block;font-size:12px;white-space:normal}
+.edital-subject span{display:block;font-size:11px;color:var(--muted);margin-top:5px}
+.edital-subject .progress-track{height:6px;margin-top:7px}
+.edital-node{border:1px solid var(--line);border-radius:11px;padding:11px;margin:9px 0;background:var(--panel2)}
+.edital-node.child{margin:7px 0 7px 16px}
+.edital-node-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.edital-node label{display:flex;align-items:flex-start;gap:10px;margin:0;font-size:14px;line-height:1.4;flex:1}
+.edital-node input{width:19px;height:19px;min-width:19px;accent-color:var(--green);margin:1px 0 0}
+.edital-children{margin-top:8px}
+.edital-add{border-top:1px solid var(--line);margin-top:16px;padding-top:14px;display:grid;gap:10px}
+.edital-empty{padding:16px;border:1px dashed var(--line);border-radius:11px;color:var(--muted);line-height:1.5}
+
 .calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .calendar-head{text-align:center;color:var(--muted);font-size:11px;padding:5px 0}
 .day{min-height:66px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:7px;text-align:left;display:flex;flex-direction:column;justify-content:space-between}
@@ -96,7 +112,8 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 
   <nav class="tabs" aria-label="Navegação">
     <button class="tab active" data-view="hoje">Hoje</button>
-    <button class="tab" data-view="edital">Meus estudos</button>
+    <button class="tab" data-view="meus-estudos">Meus estudos</button>
+    <button class="tab" data-view="edital">Edital</button>
     <button class="tab" data-view="calendario">Calendário</button>
     <button class="tab" data-view="dados">Dados e sincronização</button>
   </nav>
@@ -136,7 +153,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
     </section>
 
     <!-- ABA EDITAL: CADASTRO DOS GRUPOS DE ARTIGOS ESTUDADOS -->
-    <section class="view" id="view-edital">
+    <section class="view" id="view-meus-estudos">
       <div class="card">
         <h1>Registrar novo estudo</h1>
         <p class="small">Cada registro cria um grupo de artigos e agenda automaticamente as seis revisões.</p>
@@ -156,6 +173,29 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
       </div>
     </section>
 
+
+    <!-- NOVA ABA EDITAL: CHECKLIST E PROGRESSO DO CONTEUDO PROGRAMATICO -->
+    <section class="view" id="view-edital">
+      <div class="card">
+        <div class="row"><div><h1>Progresso geral do edital</h1><p class="small">Acompanhe o conteúdo estudado em todas as matérias.</p></div><strong id="editalOverallPercent">0%</strong></div>
+        <div class="progress-track"><div class="progress-fill" id="editalOverallBar"></div></div>
+        <p class="small" id="editalOverallCount">0 de 0 tópicos estudados</p>
+      </div>
+      <div class="card">
+        <h2>Matérias</h2>
+        <div class="edital-subjects" id="editalSubjectTabs"></div>
+        <div class="row"><div><h2 id="editalSubjectTitle">Português</h2><span class="small" id="editalSubjectCount"></span></div><strong id="editalSubjectPercent">0%</strong></div>
+        <div class="progress-track"><div class="progress-fill" id="editalSubjectBar"></div></div>
+        <div id="editalTree"></div>
+        <div class="edital-add">
+          <h3>Adicionar conteúdo</h3>
+          <div class="field"><label for="editalParent">Subtópico de (opcional)</label><select id="editalParent"><option value="">Novo tópico principal</option></select></div>
+          <div class="field"><label for="editalNewTitle">Nome do artigo, tópico ou subtópico</label><input id="editalNewTitle" maxlength="180" placeholder="Ex.: Art. 1º — Disposições preliminares"></div>
+          <button class="btn secondary" id="editalAdd">Adicionar ao edital</button>
+          <p class="bottom-note">Os tópicos adicionados ficam salvos e entram automaticamente no cálculo do progresso.</p>
+        </div>
+      </div>
+    </section>
     <!-- ABA CALENDÁRIO: 24/12/2026 ATÉ 13/03/2027 -->
     <section class="view" id="view-calendario">
       <div class="card">
@@ -380,6 +420,8 @@ function normaliseAppState(source){
     studies:Array.isArray(state?.studies)?state.studies:[],
     logs:state?.logs&&typeof state.logs==="object"?state.logs:{},
     dailyReviews:state?.dailyReviews&&typeof state.dailyReviews==="object"?state.dailyReviews:{},
+    editalProgress:state?.editalProgress&&typeof state.editalProgress==="object"?state.editalProgress:{},
+    editalCustom:state?.editalCustom&&typeof state.editalCustom==="object"?state.editalCustom:{},
     updatedAt:source?.updatedAt||state?.updatedAt||null
   };
 }
@@ -400,7 +442,7 @@ function loadData(){
       return migrated;
     }
   }catch(error){console.warn("Não foi possível ler os dados salvos.",error)}
-  return {subjects:SUBJECTS,studies:[],logs:{},dailyReviews:{},updatedAt:null};
+  return {subjects:SUBJECTS,studies:[],logs:{},dailyReviews:{},editalProgress:{},editalCustom:{},updatedAt:null};
 }
 function buildStatePayload(){
   // O objeto materias contém o estado completo necessário para reconstruir o site.
@@ -411,7 +453,9 @@ function buildStatePayload(){
       subjects:SUBJECTS,
       studies:data.studies,
       logs:data.logs,
-      dailyReviews:data.dailyReviews||{}
+      dailyReviews:data.dailyReviews||{},
+      editalProgress:data.editalProgress||{},
+      editalCustom:data.editalCustom||{}
     }
   };
 }
@@ -684,6 +728,91 @@ function deleteStudy(id){
   if(!confirm("Excluir este grupo e todas as revisões vinculadas?"))return;
   data.studies=data.studies.filter(s=>s.id!==id);saveData();renderAll();
 }
+
+
+/* =========================================================
+   7A. ABA EDITAL: CHECKLIST, SUBTOPICOS E INDICADORES
+   ========================================================= */
+const EDITAL_BASE={
+ "Português":PORTUGUESE_TOPICS.map(title=>({title})),
+ "Matemática":MATH_RLM_TOPICS.map(title=>({title})),
+ "Informática":Object.entries(INFORMATICS_TOPICS).map(([title,children])=>({title,children:children.map(title=>({title}))})),
+ "Direito Constitucional":CONSTITUTION_ARTICLES.map(title=>({title,children:title==="Artigo 5º"?CONSTITUTION_ART5_SUBTOPICS.map(title=>({title})):[]})),
+ "Raciocínio Lógico":[]
+};
+let editalSelected="Português";
+function editalCustom(subject){
+ if(!data.editalCustom)data.editalCustom={};
+ if(!Array.isArray(data.editalCustom[subject]))data.editalCustom[subject]=[];
+ return data.editalCustom[subject];
+}
+function editalNodes(subject){return [...(EDITAL_BASE[subject]||[]),...editalCustom(subject)]}
+function editalNodeKey(subject,node,path=[]){return encodeURIComponent(subject+"|"+path.concat(node.id||node.title).join("|"))}
+function editalLeafKeys(subject,nodes=editalNodes(subject),path=[]){
+ return nodes.flatMap(node=>{const p=path.concat(node.id||node.title);return node.children?.length?editalLeafKeys(subject,node.children,p):[editalNodeKey(subject,node,path)]});
+}
+function editalSubjectStats(subject){
+ const keys=editalLeafKeys(subject),progress=data.editalProgress?.[subject]||{},done=keys.filter(key=>progress[key]===true).length;
+ return {done,total:keys.length,pct:keys.length?Math.round(done/keys.length*100):0};
+}
+function editalAllStats(){
+ const values=SUBJECTS.map(editalSubjectStats),done=values.reduce((a,x)=>a+x.done,0),total=values.reduce((a,x)=>a+x.total,0);
+ return {done,total,pct:total?Math.round(done/total*100):0};
+}
+function editalDescendants(subject,node,path=[]){
+ const p=path.concat(node.id||node.title);
+ return node.children?.length?node.children.flatMap(child=>editalDescendants(subject,child,p)):[editalNodeKey(subject,node,path)];
+}
+function findEditalNode(subject,key,nodes=editalNodes(subject),path=[]){
+ for(const node of nodes){
+  if(editalNodeKey(subject,node,path)===key)return {node,path};
+  if(node.children?.length){const found=findEditalNode(subject,key,node.children,path.concat(node.id||node.title));if(found)return found}
+ }
+ return null;
+}
+function renderEditalNode(subject,node,path=[],depth=0){
+ const children=node.children||[],keys=editalDescendants(subject,node,path),p=data.editalProgress?.[subject]||{},checked=keys.length&&keys.every(key=>p[key]===true);
+ return '<div class="edital-node '+(depth?'child':'')+'"><div class="edital-node-head"><label><input type="checkbox" data-edital-key="'+editalNodeKey(subject,node,path)+'" '+(checked?'checked':'')+'><span>'+escapeHTML(node.title)+'</span></label>'+(children.length?'<span class="small">'+keys.filter(key=>p[key]===true).length+'/'+keys.length+'</span>':'')+'</div>'+(children.length?'<div class="edital-children">'+children.map(child=>renderEditalNode(subject,child,path.concat(node.id||node.title),depth+1)).join('')+'</div>':'')+'</div>';
+}
+function renderEdital(){
+ const all=editalAllStats();
+ document.getElementById("editalOverallPercent").textContent=all.pct+"%";
+ document.getElementById("editalOverallBar").style.width=all.pct+"%";
+ document.getElementById("editalOverallCount").textContent=all.done+" de "+all.total+" tópicos estudados";
+ document.getElementById("editalSubjectTabs").innerHTML=SUBJECTS.map(subject=>{
+  const s=editalSubjectStats(subject);
+  return '<button class="edital-subject '+(subject===editalSelected?'active':'')+'" data-edital-tab="'+escapeHTML(subject)+'"><strong>'+escapeHTML(subject)+'</strong><span>'+s.done+'/'+s.total+' · '+s.pct+'%</span><div class="progress-track"><div class="progress-fill" style="width:'+s.pct+'%"></div></div></button>';
+ }).join("");
+ const stats=editalSubjectStats(editalSelected),nodes=editalNodes(editalSelected);
+ document.getElementById("editalSubjectTitle").textContent=editalSelected;
+ document.getElementById("editalSubjectCount").textContent=stats.done+" de "+stats.total+" tópicos estudados";
+ document.getElementById("editalSubjectPercent").textContent=stats.pct+"%";
+ document.getElementById("editalSubjectBar").style.width=stats.pct+"%";
+ document.getElementById("editalTree").innerHTML=nodes.length?nodes.map(node=>renderEditalNode(editalSelected,node)).join(""):'<div class="edital-empty">O conteúdo programático desta matéria ainda não foi cadastrado. Use o campo abaixo para inserir os artigos e tópicos do seu edital.</div>';
+ const parent=document.getElementById("editalParent"),old=parent.value;
+ parent.innerHTML='<option value="">Novo tópico principal</option>'+nodes.map(node=>'<option value="'+escapeHTML(node.id||node.title)+'">'+escapeHTML(node.title)+'</option>').join("");
+ if([...parent.options].some(option=>option.value===old))parent.value=old;
+ document.querySelectorAll("[data-edital-tab]").forEach(button=>button.addEventListener("click",()=>{editalSelected=button.dataset.editalTab;renderEdital()}));
+ document.querySelectorAll("[data-edital-key]").forEach(input=>input.addEventListener("change",()=>{
+  const key=decodeURIComponent(input.dataset.editalKey),found=findEditalNode(editalSelected,key);if(!found)return;
+  if(!data.editalProgress)data.editalProgress={};if(!data.editalProgress[editalSelected])data.editalProgress[editalSelected]={};
+  editalDescendants(editalSelected,found.node,found.path).forEach(k=>data.editalProgress[editalSelected][k]=input.checked);
+  saveData();renderEdital();
+ }));
+}
+document.getElementById("editalAdd").addEventListener("click",()=>{
+ const title=document.getElementById("editalNewTitle").value.trim(),parentValue=document.getElementById("editalParent").value;
+ if(!title){alert("Informe o nome do artigo ou tópico.");return}
+ const custom=editalCustom(editalSelected),id=(crypto.randomUUID?crypto.randomUUID():String(Date.now()));
+ if(parentValue){
+  const parent=editalNodes(editalSelected).find(node=>(node.id||node.title)===parentValue);
+  if(!parent){alert("Tópico principal não encontrado.");return}
+  if(!parent.children)parent.children=[];
+  parent.children.push({id,title});
+ }else custom.push({id,title});
+ document.getElementById("editalNewTitle").value="";document.getElementById("editalParent").value="";
+ saveData();renderEdital();
+});
 
 /* =========================================================
    8. CALENDÁRIO DO PERÍODO SOLICITADO E JANELA DE DETALHES
@@ -974,7 +1103,7 @@ function renderAll(){
   fillSubjectSelects();
   if(!document.getElementById("studyArticleGroup"))renderTopicControls("study",false);
   if(!document.getElementById("logArticleGroup"))renderTopicControls("log",false);
-  renderHeader();renderToday();renderGroups();renderCalendar();renderRules();
+  renderHeader();renderToday();renderGroups();renderEdital();renderCalendar();renderRules();
 }
 renderAll();
 fillGhConfigForm();
