@@ -81,7 +81,17 @@ label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
 .calendar-head{text-align:center;color:var(--muted);font-size:11px;padding:5px 0}
 .day{min-height:66px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:7px;text-align:left;display:flex;flex-direction:column;justify-content:space-between}
 .day:hover{border-color:var(--purple)}.day.outside{visibility:hidden}.day.today{border-color:var(--green)}
+.day.goal-met{background:#183a34;border-color:#347967}
+.day.goal-met .dot{color:#8ce5cf}
+.day.goal-missed{background:#33262c;border-color:#76515d}
+.day.goal-missed .dot{color:#e5a2ad}
 .day .num{font-size:13px;font-weight:700}.day .dot{font-size:10px;color:var(--green);white-space:nowrap;overflow:hidden}
+.calendar-legend{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0 16px}
+.calendar-legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.calendar-legend-swatch{width:11px;height:11px;border-radius:4px;border:1px solid var(--line)}
+.calendar-legend-swatch.met{background:#183a34;border-color:#347967}
+.calendar-legend-swatch.missed{background:#33262c;border-color:#76515d}
+.calendar-legend-swatch.pending{background:var(--panel2)}
 .month-title{font-weight:700;margin:17px 0 9px}
 .modal-backdrop{display:none;position:fixed;inset:0;background:#000b;z-index:20;align-items:center;justify-content:center;padding:16px}
 .modal-backdrop.open{display:flex}
@@ -201,6 +211,11 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
       <div class="card">
         <h1>Calendário de desempenho</h1>
         <p class="small">De 24 de dezembro de 2026 a 13 de março de 2027. Toque em um dia para consultar questões, acertos, erros e percentuais.</p>
+        <div class="calendar-legend" aria-label="Legenda do calendário">
+          <span class="calendar-legend-item"><span class="calendar-legend-swatch met"></span>Meta atingida</span>
+          <span class="calendar-legend-item"><span class="calendar-legend-swatch missed"></span>Meta não atingida</span>
+          <span class="calendar-legend-item"><span class="calendar-legend-swatch pending"></span>Dia em andamento ou futuro</span>
+        </div>
         <div id="calendarMonths"></div>
       </div>
     </section>
@@ -831,8 +846,12 @@ function renderCalendar(){
     for(let day=1;day<=daysInMonth;day++){
       const date=new Date(year,month,day,12),iso=localISO(date);
       if(iso<CALENDAR_START||iso>CALENDAR_END){html+=`<div class="day outside"></div>`;continue}
-      const totals=dayTotals(iso),isToday=iso===localISO();
-      html+=`<button class="day ${isToday?"today":""}" data-day="${iso}">
+      const totals=dayTotals(iso),todayISO=localISO(),isToday=iso===todayISO;
+      const goalMet=totals.questions>=DAILY_GOAL;
+      const goalMissed=iso<todayISO&&!goalMet;
+      const goalClass=goalMet?"goal-met":goalMissed?"goal-missed":"";
+      const dayStatus=goalMet?"Meta diária atingida":goalMissed?"Meta diária não atingida":isToday?"Dia em andamento":"Dia futuro";
+      html+=`<button class="day ${[isToday?"today":"",goalClass].filter(Boolean).join(" ")}" data-day="${iso}" title="${dayStatus} — ${totals.questions} de ${DAILY_GOAL} questões">
         <span class="num">${day}</span><span class="dot">${totals.questions?`${totals.questions} questões`:"—"}</span></button>`;
     }
     const used=(firstDay+daysInMonth)%7;
