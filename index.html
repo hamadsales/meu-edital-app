@@ -762,7 +762,8 @@ const EDITAL_SUBJECTS=[
  "Estatuto da Pessoa com Deficiência",
  "Matemática",
  "Informática",
- "Raciocínio Lógico"
+ "Raciocínio Lógico",
+ "Legislação Interna"
 ];
 const editalArticleLabel=number=>"Art. "+number+(number<10?"º":"");
 const editalArticles=(first,last)=>Array.from({length:last-first+1},(_,index)=>({title:editalArticleLabel(first+index)}));
@@ -833,7 +834,20 @@ const EDITAL_BASE={
  ],
  "Matemática":MATH_RLM_TOPICS.map((title,index)=>({id:title,title:(index+1)+". "+title})),
  "Informática":Object.entries(INFORMATICS_TOPICS).map(([title,children])=>({title,children:children.map(title=>({title}))})),
- "Raciocínio Lógico":[]
+ "Raciocínio Lógico":[],
+ "Legislação Interna":[
+  {title:"Teletrabalho — 40 artigos",children:editalArticles(1,40)},
+  {title:"Eproc — 43 artigos",children:editalArticles(1,43)},
+  {title:"Plano de Cargos e Carreiras — Arts. 1º a 51, 37-A e 37-B, mais Arts. 01 a 03",children:[
+   ...editalArticles(1,37),
+   {title:"Art. 37-A"},
+   {title:"Art. 37-B"},
+   ...editalArticles(38,51),
+   {title:"Art. 01"},
+   {title:"Art. 02"},
+   {title:"Art. 03"}
+  ]}
+ ]
 };
 let editalSelected="Português";
 
