@@ -764,8 +764,9 @@ const EDITAL_SUBJECTS=[
  "Informática",
  "Raciocínio Lógico"
 ];
-const editalArticles=(first,last)=>Array.from({length:last-first+1},(_,index)=>({title:"Art. "+(first+index)+"º"}));
-const editalArticleList=items=>items.map(number=>({title:"Art. "+number+"º"}));
+const editalArticleLabel=number=>"Art. "+number+(number<10?"º":"");
+const editalArticles=(first,last)=>Array.from({length:last-first+1},(_,index)=>({title:editalArticleLabel(first+index)}));
+const editalArticleList=items=>items.map(number=>({title:editalArticleLabel(number)}));
 const editalRange=(label,first,last)=>({title:label,children:editalArticles(first,last)});
 const EDITAL_BASE={
  "Português":PORTUGUESE_TOPICS.map((title,index)=>({title:(index+1)+". "+title})),
