@@ -748,85 +748,213 @@ function deleteStudy(id){
 /* =========================================================
    7A. ABA EDITAL: CHECKLIST, SUBTOPICOS E INDICADORES
    ========================================================= */
+
+/* =========================================================
+   7A. ABA EDITAL: CHECKLIST, SUBTOPICOS E INDICADORES
+   ========================================================= */
+const EDITAL_SUBJECTS=[
+ "Português",
+ "Direito Penal",
+ "Direito Processual Penal",
+ "Direito Processual Civil",
+ "Direito Constitucional",
+ "Direito Administrativo",
+ "Estatuto da Pessoa com Deficiência",
+ "Matemática",
+ "Informática",
+ "Raciocínio Lógico"
+];
+const editalArticles=(first,last)=>Array.from({length:last-first+1},(_,index)=>({title:"Art. "+(first+index)+"º"}));
+const editalArticleList=items=>items.map(number=>({title:"Art. "+number+"º"}));
+const editalRange=(label,first,last)=>({title:label,children:editalArticles(first,last)});
 const EDITAL_BASE={
- "Português":PORTUGUESE_TOPICS.map(title=>({title})),
- "Matemática":MATH_RLM_TOPICS.map(title=>({title})),
+ "Português":PORTUGUESE_TOPICS.map((title,index)=>({title:(index+1)+". "+title})),
+ "Direito Penal":[{
+  title:"Código Penal",
+  children:[
+   editalRange("Arts. 293 a 305",293,305),
+   ...editalArticleList([307,308]),
+   {title:"Art. 311-A"},
+   editalRange("Arts. 312 a 317",312,317),
+   editalRange("Arts. 319 a 333",319,333),
+   ...editalArticleList([336,337]),
+   editalRange("Arts. 339 a 347",339,347),
+   ...editalArticleList([357,359])
+  ]
+ }],
+ "Direito Processual Penal":[
+  {title:"Código de Processo Penal",children:[
+   editalRange("Arts. 251 a 258",251,258),
+   editalRange("Arts. 261 a 267",261,267),
+   ...editalArticleList([274]),
+   editalRange("Arts. 351 a 372",351,372),
+   editalRange("Arts. 394 a 405",394,405)
+  ]},
+  {title:"Lei 9.099/1995 — Juizados Especiais Cíveis e Criminais",children:[
+   editalRange("Arts. 60 a 83",60,83),
+   ...editalArticleList([88,89])
+  ]}
+ ],
+ "Direito Processual Civil":[
+  {title:"Código de Processo Civil",children:[
+   editalRange("Arts. 144 a 155",144,155),
+   editalRange("Arts. 188 a 275",188,275),
+   editalRange("Arts. 294 a 311",294,311),
+   editalRange("Arts. 318 a 538",318,538),
+   editalRange("Arts. 994 a 1026",994,1026)
+  ]},
+  {title:"Lei 9.099/1995 — Juizados Especiais Cíveis e Criminais",children:[
+   editalRange("Arts. 3º ao 19",3,19)
+  ]},
+  {title:"Lei 12.153/2009 — Juizados Especiais da Fazenda Pública",children:[
+   editalRange("Todos os artigos (1º a 28)",1,28)
+  ]}
+ ],
+ "Direito Constitucional":[
+  {title:"Artigo 5º",children:CONSTITUTION_ART5_SUBTOPICS.map(title=>({title}))},
+  ...editalArticleList([6,7,8,9,10,11,12,13,37,38,39,40,41,92])
+ ],
+ "Direito Administrativo":[
+  {title:"Estatuto dos Funcionários Públicos Civis do Estado de São Paulo",children:[
+   editalRange("Arts. 1º a 86",1,86),
+   editalRange("Arts. 171 a 175",171,175),
+   editalRange("Arts. 239 a 323",239,323)
+  ]},
+  {title:"Lei Federal 8.429/1992 — Improbidade Administrativa",children:[
+   editalRange("Todos os artigos (1º a 25)",1,25)
+  ]}
+ ],
+ "Estatuto da Pessoa com Deficiência":[
+  {title:"Lei 13.146/2015 — Estatuto da Pessoa com Deficiência",children:[
+   editalRange("Arts. 1º ao 13",1,13),
+   editalRange("Arts. 34 ao 38",34,38)
+  ]}
+ ],
+ "Matemática":MATH_RLM_TOPICS.map((title,index)=>({title:(index+1)+". "+title})),
  "Informática":Object.entries(INFORMATICS_TOPICS).map(([title,children])=>({title,children:children.map(title=>({title}))})),
- "Direito Constitucional":CONSTITUTION_ARTICLES.map(title=>({title,children:title==="Artigo 5º"?CONSTITUTION_ART5_SUBTOPICS.map(title=>({title})):[]})),
  "Raciocínio Lógico":[]
 };
 let editalSelected="Português";
+
 function editalCustom(subject){
  if(!data.editalCustom)data.editalCustom={};
  if(!Array.isArray(data.editalCustom[subject]))data.editalCustom[subject]=[];
  return data.editalCustom[subject];
 }
-function editalNodes(subject){return [...(EDITAL_BASE[subject]||[]),...editalCustom(subject)]}
-function editalNodeKey(subject,node,path=[]){return encodeURIComponent(subject+"|"+path.concat(node.id||node.title).join("|"))}
+
+// Os tópicos inseridos pelo usuário ficam em editalCustom. Eles são combinados
+// com o edital-base sem modificar a estrutura estática em memória.
+function editalNodes(subject){
+ const custom=editalCustom(subject);
+ const attach=nodes=>nodes.map(node=>{
+  const id=node.id||node.title;
+  const extraChildren=custom.filter(item=>item.parentId===id).map(item=>({id:item.id,title:item.title}));
+  const baseChildren=(node.children||[]);
+  return {...node,children:[...attach(baseChildren),...attach(extraChildren)]};
+ });
+ const base=attach(EDITAL_BASE[subject]||[]);
+ const customRoots=custom.filter(item=>!item.parentId).map(item=>({id:item.id,title:item.title}));
+ return [...base,...attach(customRoots)];
+}
+function editalNodeKey(subject,node,path=[]){
+ return encodeURIComponent(subject+"|"+path.concat(node.id||node.title).join("|"));
+}
 function editalLeafKeys(subject,nodes=editalNodes(subject),path=[]){
- return nodes.flatMap(node=>{const p=path.concat(node.id||node.title);return node.children?.length?editalLeafKeys(subject,node.children,p):[editalNodeKey(subject,node,path)]});
+ return nodes.flatMap(node=>{
+  const next=path.concat(node.id||node.title);
+  return node.children?.length?editalLeafKeys(subject,node.children,next):[editalNodeKey(subject,node,path)];
+ });
 }
 function editalSubjectStats(subject){
- const keys=editalLeafKeys(subject),progress=data.editalProgress?.[subject]||{},done=keys.filter(key=>progress[key]===true).length;
+ const keys=editalLeafKeys(subject),progress=data.editalProgress?.[subject]||{};
+ const done=keys.filter(key=>progress[key]===true).length;
  return {done,total:keys.length,pct:keys.length?Math.round(done/keys.length*100):0};
 }
 function editalAllStats(){
- const values=SUBJECTS.map(editalSubjectStats),done=values.reduce((a,x)=>a+x.done,0),total=values.reduce((a,x)=>a+x.total,0);
+ const values=EDITAL_SUBJECTS.map(editalSubjectStats);
+ const done=values.reduce((sum,item)=>sum+item.done,0),total=values.reduce((sum,item)=>sum+item.total,0);
  return {done,total,pct:total?Math.round(done/total*100):0};
 }
 function editalDescendants(subject,node,path=[]){
- const p=path.concat(node.id||node.title);
- return node.children?.length?node.children.flatMap(child=>editalDescendants(subject,child,p)):[editalNodeKey(subject,node,path)];
+ const next=path.concat(node.id||node.title);
+ return node.children?.length?node.children.flatMap(child=>editalDescendants(subject,child,next)):[editalNodeKey(subject,node,path)];
 }
-function findEditalNode(subject,key,nodes=editalNodes(subject),path=[]){
+function findEditalNode(subject,targetKey,nodes=editalNodes(subject),path=[]){
  for(const node of nodes){
-  if(editalNodeKey(subject,node,path)===key)return {node,path};
-  if(node.children?.length){const found=findEditalNode(subject,key,node.children,path.concat(node.id||node.title));if(found)return found}
+  if(editalNodeKey(subject,node,path)===targetKey)return {node,path};
+  if(node.children?.length){
+   const found=findEditalNode(subject,targetKey,node.children,path.concat(node.id||node.title));
+   if(found)return found;
+  }
  }
  return null;
 }
 function renderEditalNode(subject,node,path=[],depth=0){
- const children=node.children||[],keys=editalDescendants(subject,node,path),p=data.editalProgress?.[subject]||{},checked=keys.length&&keys.every(key=>p[key]===true);
- return '<div class="edital-node '+(depth?'child':'')+'"><div class="edital-node-head"><label><input type="checkbox" data-edital-key="'+editalNodeKey(subject,node,path)+'" '+(checked?'checked':'')+'><span>'+escapeHTML(node.title)+'</span></label>'+(children.length?'<span class="small">'+keys.filter(key=>p[key]===true).length+'/'+keys.length+'</span>':'')+'</div>'+(children.length?'<div class="edital-children">'+children.map(child=>renderEditalNode(subject,child,path.concat(node.id||node.title),depth+1)).join('')+'</div>':'')+'</div>';
+ const children=node.children||[],keys=editalDescendants(subject,node,path),progress=data.editalProgress?.[subject]||{};
+ const completed=keys.filter(key=>progress[key]===true).length;
+ const checked=keys.length>0&&completed===keys.length;
+ const key=editalNodeKey(subject,node,path);
+ return '<div class="edital-node '+(depth?'child':'')+'"><div class="edital-node-head">'+
+  '<label><input type="checkbox" data-edital-key="'+key+'" '+(checked?'checked':'')+'><span>'+escapeHTML(node.title)+'</span></label>'+
+  (children.length?'<span class="small">'+completed+'/'+keys.length+'</span>':'')+
+  '</div>'+(children.length?'<div class="edital-children">'+children.map(child=>renderEditalNode(subject,child,path.concat(node.id||node.title),depth+1)).join('')+'</div>':'')+
+  '</div>';
 }
 function renderEdital(){
- const all=editalAllStats();
- document.getElementById("editalOverallPercent").textContent=all.pct+"%";
- document.getElementById("editalOverallBar").style.width=all.pct+"%";
- document.getElementById("editalOverallCount").textContent=all.done+" de "+all.total+" tópicos estudados";
- document.getElementById("editalSubjectTabs").innerHTML=SUBJECTS.map(subject=>{
-  const s=editalSubjectStats(subject);
-  return '<button class="edital-subject '+(subject===editalSelected?'active':'')+'" data-edital-tab="'+escapeHTML(subject)+'"><strong>'+escapeHTML(subject)+'</strong><span>'+s.done+'/'+s.total+' · '+s.pct+'%</span><div class="progress-track"><div class="progress-fill" style="width:'+s.pct+'%"></div></div></button>';
+ const overall=editalAllStats();
+ document.getElementById("editalOverallPercent").textContent=overall.pct+"%";
+ document.getElementById("editalOverallBar").style.width=overall.pct+"%";
+ document.getElementById("editalOverallCount").textContent=overall.done+" de "+overall.total+" itens estudados";
+
+ document.getElementById("editalSubjectTabs").innerHTML=EDITAL_SUBJECTS.map(subject=>{
+  const stats=editalSubjectStats(subject);
+  return '<button class="edital-subject '+(subject===editalSelected?'active':'')+'" data-edital-tab="'+escapeHTML(subject)+'">'+
+   '<strong>'+escapeHTML(subject)+'</strong><span>'+stats.done+'/'+stats.total+' · '+stats.pct+'%</span>'+
+   '<div class="progress-track"><div class="progress-fill" style="width:'+stats.pct+'%"></div></div></button>';
  }).join("");
+
+ if(!EDITAL_SUBJECTS.includes(editalSelected))editalSelected=EDITAL_SUBJECTS[0];
  const stats=editalSubjectStats(editalSelected),nodes=editalNodes(editalSelected);
  document.getElementById("editalSubjectTitle").textContent=editalSelected;
- document.getElementById("editalSubjectCount").textContent=stats.done+" de "+stats.total+" tópicos estudados";
+ document.getElementById("editalSubjectCount").textContent=stats.done+" de "+stats.total+" itens estudados";
  document.getElementById("editalSubjectPercent").textContent=stats.pct+"%";
  document.getElementById("editalSubjectBar").style.width=stats.pct+"%";
- document.getElementById("editalTree").innerHTML=nodes.length?nodes.map(node=>renderEditalNode(editalSelected,node)).join(""):'<div class="edital-empty">O conteúdo programático desta matéria ainda não foi cadastrado. Use o campo abaixo para inserir os artigos e tópicos do seu edital.</div>';
- const parent=document.getElementById("editalParent"),old=parent.value;
- parent.innerHTML='<option value="">Novo tópico principal</option>'+nodes.map(node=>'<option value="'+escapeHTML(node.id||node.title)+'">'+escapeHTML(node.title)+'</option>').join("");
- if([...parent.options].some(option=>option.value===old))parent.value=old;
- document.querySelectorAll("[data-edital-tab]").forEach(button=>button.addEventListener("click",()=>{editalSelected=button.dataset.editalTab;renderEdital()}));
+ document.getElementById("editalTree").innerHTML=nodes.length?nodes.map(node=>renderEditalNode(editalSelected,node)).join(''):'<div class="edital-empty">Não há itens cadastrados nesta matéria. Você pode adicionar tópicos abaixo.</div>';
+
+ const parent=document.getElementById("editalParent"),previous=parent.value;
+ parent.innerHTML='<option value="">Novo tópico principal</option>'+nodes.map(node=>
+  '<option value="'+escapeHTML(node.id||node.title)+'">'+escapeHTML(node.title)+'</option>'
+ ).join('');
+ if([...parent.options].some(option=>option.value===previous))parent.value=previous;
+
+ document.querySelectorAll("[data-edital-tab]").forEach(button=>button.addEventListener("click",()=>{
+  editalSelected=button.dataset.editalTab;renderEdital();
+ }));
  document.querySelectorAll("[data-edital-key]").forEach(input=>input.addEventListener("change",()=>{
-  const key=decodeURIComponent(input.dataset.editalKey),found=findEditalNode(editalSelected,key);if(!found)return;
-  if(!data.editalProgress)data.editalProgress={};if(!data.editalProgress[editalSelected])data.editalProgress[editalSelected]={};
-  editalDescendants(editalSelected,found.node,found.path).forEach(k=>data.editalProgress[editalSelected][k]=input.checked);
-  saveData();renderEdital();
+  // dataset já contém a chave codificada produzida por editalNodeKey().
+  // Não decodificar aqui: a comparação de findEditalNode usa a mesma chave.
+  const key=input.dataset.editalKey,found=findEditalNode(editalSelected,key);
+  if(!found)return;
+  if(!data.editalProgress)data.editalProgress={};
+  if(!data.editalProgress[editalSelected])data.editalProgress[editalSelected]={};
+  editalDescendants(editalSelected,found.node,found.path).forEach(leafKey=>{
+   data.editalProgress[editalSelected][leafKey]=input.checked;
+  });
+  saveData();
+  renderEdital();
  }));
 }
 document.getElementById("editalAdd").addEventListener("click",()=>{
- const title=document.getElementById("editalNewTitle").value.trim(),parentValue=document.getElementById("editalParent").value;
+ const title=document.getElementById("editalNewTitle").value.trim();
+ const parentId=document.getElementById("editalParent").value;
  if(!title){alert("Informe o nome do artigo ou tópico.");return}
- const custom=editalCustom(editalSelected),id=(crypto.randomUUID?crypto.randomUUID():String(Date.now()));
- if(parentValue){
-  const parent=editalNodes(editalSelected).find(node=>(node.id||node.title)===parentValue);
-  if(!parent){alert("Tópico principal não encontrado.");return}
-  if(!parent.children)parent.children=[];
-  parent.children.push({id,title});
- }else custom.push({id,title});
- document.getElementById("editalNewTitle").value="";document.getElementById("editalParent").value="";
- saveData();renderEdital();
+ const custom=editalCustom(editalSelected);
+ const id=crypto.randomUUID?crypto.randomUUID():String(Date.now());
+ custom.push({id,title,...(parentId?{parentId}:{})});
+ document.getElementById("editalNewTitle").value="";
+ document.getElementById("editalParent").value="";
+ saveData();
+ renderEdital();
 });
 
 /* =========================================================
