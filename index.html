@@ -769,7 +769,7 @@ const editalArticles=(first,last)=>Array.from({length:last-first+1},(_,index)=>(
 const editalArticleList=items=>items.map(number=>({title:editalArticleLabel(number)}));
 const editalRange=(label,first,last)=>({title:label,children:editalArticles(first,last)});
 const EDITAL_BASE={
- "Português":PORTUGUESE_TOPICS.map((title,index)=>({title:(index+1)+". "+title})),
+ "Português":PORTUGUESE_TOPICS.map((title,index)=>({id:title,title:(index+1)+". "+title})),
  "Direito Penal":[{
   title:"Código Penal",
   children:[
@@ -831,7 +831,7 @@ const EDITAL_BASE={
    editalRange("Arts. 34 ao 38",34,38)
   ]}
  ],
- "Matemática":MATH_RLM_TOPICS.map((title,index)=>({title:(index+1)+". "+title})),
+ "Matemática":MATH_RLM_TOPICS.map((title,index)=>({id:title,title:(index+1)+". "+title})),
  "Informática":Object.entries(INFORMATICS_TOPICS).map(([title,children])=>({title,children:children.map(title=>({title}))})),
  "Raciocínio Lógico":[]
 };
