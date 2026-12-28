@@ -83,6 +83,15 @@ label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
 .group-title{font-weight:700;margin-bottom:5px}
 .tag{display:inline-block;border-radius:99px;padding:4px 8px;font-size:11px;background:#393442;color:#d8c4ef;margin:4px 4px 0 0}
 .tag.due{background:#583d18;color:#fde68a}.tag.done{background:#16483f;color:#99f6e4}
+.study-stats-panel{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px;margin:0 0 14px}
+.study-stats-panel h3{margin-bottom:12px}
+.study-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.study-stat{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:11px;min-width:0}
+.study-stat span{display:block;color:var(--muted);font-size:11px}
+.study-stat strong{display:block;font-size:21px;margin-top:5px;overflow-wrap:anywhere}
+.study-stats-note,.topic-stats{font-size:11px;color:var(--muted);line-height:1.5}
+.study-stats-note{margin:11px 0 0}
+.topic-stats{margin-top:6px}
 .empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
 .review-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .review-item:last-child{border-bottom:0}
@@ -440,6 +449,109 @@ const CONSTITUTION_ART5_SUBTOPICS = [
 ];
 const CONSTITUTION_ARTICLES = ["Artigo 5º", "Artigos 6º ao 13", "Artigos 37 ao 41", "Artigo 92"];
 
+// Opções da guia "Registrar novo estudo". O primeiro item de cada disciplina
+// é sempre seu tópico genérico; as demais opções seguem a ordem solicitada.
+const STUDY_TOPIC_OPTIONS = {
+  "Português": ["Português", ...PORTUGUESE_TOPICS],
+  "Direito Penal": [
+    "Direito Penal",
+    "CRIMES CONTRA A FÉ PÚBLICA - Art. 293 a 311-A",
+    "CRIMES DE FUNCIONÁRIO PÚBLICO CONTRA A ADMINISTRAÇÃO PÚBLICA - Art. 312 a 327",
+    "CRIMES DE PARTICULAR CONTRA A ADMINISTRAÇÃO PÚBLICA - Art. 328 a 337",
+    "CRIMES CONTRA A ADMINISTRAÇÃO DA JUSTIÇA - Art. 339 a 359"
+  ],
+  "Direito Constitucional": [
+    "Direito Constitucional",
+    "DOS DIREITOS E DEVERES INDIVIDUAIS E COLETIVOS",
+    "DOS DIREITOS SOCIAIS",
+    "DA NACIONALIDADE",
+    "DA ADMINISTRAÇÃO PÚBLICA - DAS DISPOSIÇÕES GERAIS",
+    "DA ADMINISTRAÇÃO PÚBLICA - DOS SERVIDORES PÚBLICOS",
+    "DO PODER JUDICIÁRIO"
+  ],
+  "Lei de Improbidade Administrativa": [
+    "Lei de Improbidade Administrativa",
+    "DAS DISPOSIÇÕES GERAIS - Art. 01° a 08°-A",
+    "DOS ATOS DE IMPROBIDADE - Art. 09° a 11°",
+    "DAS PENAS - Art. 12°",
+    "DA DECLARAÇÃO DE BENS - Art. 13°",
+    "DO PROCEDIMENTO ADMINISTRATIVO E DO PROCESSO JUDICIAL - Art. 14° a 18°-A",
+    "DAS DISPOSIÇÕES PENAIS - Art. 19° a 22°",
+    "DA PRESCRIÇÃO - Art. 23° a 23°-C"
+  ],
+  "Estatuto da Pessoa com Deficiência": [
+    "Estatuto da Pessoa com Deficiência",
+    "DISPOSIÇÕES GERAIS",
+    "DA IGUALDADE E DA NÃO DISCRIMINAÇÃO",
+    "DO DIREITO À VIDA",
+    "DO DIREITO AO TRABALHO"
+  ],
+  "Lei dos Juizados Especiais Cíveis e Criminais": [
+    "Lei dos Juizados Especiais Cíveis e Criminais",
+    "DA COMPETÊNCIA - Art. 3° a 4°",
+    "DO JUIZ, DOS CONCILIADORES E DOS JUÍZES LEIGOS - Art. 5° a 7°",
+    "DAS PARTES - Art. 8° a 11°",
+    "DOS ATOS PROCESSUAIS - Art. 12° a 13°",
+    "DO PEDIDO - Art. 14° a 17°",
+    "DAS CITAÇÕES E INTIMAÇÕES - Art. 18° a 19°",
+    "DAS DISPOSIÇÕES GERAIS - Art. 60° a 62°",
+    "DA COMPETÊNCIA E DOS ATOS PROCESSUAIS - Art. 63° a 68°",
+    "DA FASE PRELIMINAR - Art. 69° a 76°",
+    "DO PROCEDIMENTO SUMARÍSSIMO - Art. 77° a 83°",
+    "DAS DISPOSIÇÕES FINAIS - Art. 88° a 89°"
+  ],
+  "Juizados Especiais da Fazenda Pública": ["Juizados Especiais da Fazenda Pública"],
+  "Raciocínio Lógico": ["Raciocínio Lógico"],
+  "Estatuto dos Servidores do Estado de São Paulo": [
+    "Estatuto dos Servidores do Estado de São Paulo",
+    "DISPOSIÇÕES PRELIMINARES - Art. 1° a 10°",
+    "PROVIMENTO, EXERCÍCIO E VACÂNCIAS - Art. 11° a 86°",
+    "DAS ACUMULAÇÕES REMUNERADAS - Art. 171° a 175°",
+    "DOS DIREITOS E VANTAGENS EM GERAL - Art. 176° a 240°",
+    "DOS DEVERES E PROIBIÇÕES - Art. 241° a 244°",
+    "DAS RESPONSABILIDADES - Art. 245° a 250°",
+    "DAS PENALIDADES - Art. 251° a 263°",
+    "DAS PROVIDÊNCIAS PRELIMINARES - Art. 264° a 267°",
+    "DAS PRÁTICAS AUTOCOMPOSITIVAS - Art. 267°",
+    "DO PROCEDIMENTO DISCIPLINAR - Art. 268° a 321°",
+    "DAS DISPOSIÇÕES FINAIS - Art. 322° a 323°"
+  ],
+  "Direito Processual Civil": [
+    "Direito Processual Civil",
+    "DOS IMPEDIMENTOS E SUSPEIÇÕES - Art. 144° a 148°",
+    "SEÇÃO I - Art. 149° a 155°",
+    "DOS ATOS EM GERAL - Art. 188° a 192°",
+    "DA PRÁTICA ELETRÔNICA DOS ATOS PROCESSUAIS - Art. 193° a 199°",
+    "DOS ATOS DAS PARTES E DO PRONUNCIAMENTO DO JUIZ - Art. 200° a 205°",
+    "DOS ATOS DO ESCRIVÃO E DO CHEFE DA SECRETARIA - Art. 206° a 211°",
+    "DO TEMPO E DO LUGAR DOS ATOS PROCESSUAIS - Art. 212° a 217°",
+    "DOS PRAZOS - Art. 218° a 232°",
+    "DA VERIFICAÇÃO DOS PRAZOS E DAS PENALIDADES - Art. 233° a 235°",
+    "DA COMUNICAÇÃO DOS ATOS PROCESSUAIS - Art. 236° a 237°",
+    "DA CITAÇÃO - Art. 238° a 259°",
+    "DAS CARTAS - Art. 260° a 268°",
+    "DA INTIMAÇÃO - Art. 269° a 275°"
+  ],
+  "Matemática": ["Matemática", ...MATH_RLM_TOPICS],
+  "Informática": ["Informática", ...Object.keys(INFORMATICS_TOPICS)],
+  "Teletrabalho": ["Teletrabalho", "TELETRABALHO"],
+  "Eproc": ["Eproc", "EPROC"],
+  "Plano de Carreira dos Servidores do TJSP": ["Plano de Carreira dos Servidores do TJSP", "PLANO DE CARREIRAS TJSP"]
+};
+
+const STUDY_SUBTOPICS = {
+  "Estatuto dos Servidores do Estado de São Paulo": {
+    "DOS DIREITOS E VANTAGENS EM GERAL - Art. 176° a 240°": [
+      "DAS FÉRIAS", "DA LICENÇA", "DA ESTABILIDADE", "DA DISPONIBILIDADE",
+      "DA APOSENTADORIA", "DA ASSISTÊNCIA AO FUNCIONÁRIO", "DO DIREITO DE PETIÇÃO"
+    ],
+    "DO PROCEDIMENTO DISCIPLINAR - Art. 268° a 321°": [
+      "DISPOSIÇÕES GERAIS", "SINDICÂNCIA", "PROCESSO ADMINISTRATIVO",
+      "PROCESSO DE ABANDONO DE CARGO OU FUNÇÃO", "RECURSOS", "REVISÃO"
+    ]
+  }
+};
+
 // Matérias cujo assunto é digitado como número ou intervalo de artigos.
 const ARTICLE_SUBJECTS = [
   "Direito Penal", "Direito Processual Penal", "Direito Processual Civil",
@@ -458,6 +570,7 @@ const LEGACY_STORAGE_KEY = "meuEdital_estudos_v1";
 const GH_CONFIG_KEY = "edital_gh_config";
 const GH_DEFAULT_CONFIG = {owner:"hamadsales",repo:"edital-sync-data",path:"data/edital.json",token:""};
 
+let pendingTopicMigration = false;
 let data = loadData();
 let selectedFilter = "Todas";
 
@@ -471,14 +584,65 @@ function formatDate(iso){return parseISO(iso).toLocaleDateString("pt-BR",{day:"2
 function escapeHTML(value){
   return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+function normalisedTopicKey(value){
+  return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+}
+function migratedTopicLabel(subject,label){
+  const key=normalisedTopicKey(label);
+  if(subject==="Direito Constitucional"&&["artigos6ao13","artigo6ao13"].includes(key))
+    return "DOS DIREITOS SOCIAIS";
+  if(subject==="Direito Penal"&&key==="art293a311a")
+    return "CRIMES CONTRA A FÉ PÚBLICA - Art. 293 a 311-A";
+  if(subject==="Lei de Improbidade Administrativa"&&key==="art09a11")
+    return "DOS ATOS DE IMPROBIDADE - Art. 09° a 11°";
+  return null;
+}
+function migrateStoredTopicRecords(state){
+  let changed=false;
+  const studies=(Array.isArray(state?.studies)?state.studies:[]).map(study=>{
+    if(!study||typeof study!=="object")return study;
+    const old=String(study.group||"");
+    const mapped=migratedTopicLabel(study.subject,old);
+    if(mapped&&mapped!==old){changed=true;return {...study,group:mapped};}
+    const key=normalisedTopicKey(old);
+    const isOldPenalLabel=study.subject==="Direito Penal"&&["crimescontraadministracaopublica","crimescontraaadministracaopublica"].includes(key);
+    if(isOldPenalLabel){
+      const note="Tópico anterior registrado: "+old+".";
+      changed=true;
+      return {...study,group:"Direito Penal",notes:study.notes?[study.notes,note].join("\n"):note};
+    }
+    return study;
+  });
+  const oldLogs=state?.logs&&typeof state.logs==="object"?state.logs:{};
+  const logs={};
+  Object.entries(oldLogs).forEach(([date,items])=>{
+    logs[date]=Array.isArray(items)?items.map(item=>{
+      if(!item||typeof item!=="object")return item;
+      const old=String(item.topic||"");
+      const mapped=migratedTopicLabel(item.subject,old);
+      if(mapped&&mapped!==old){changed=true;return {...item,topic:mapped};}
+      const key=normalisedTopicKey(old);
+      const isOldPenalLabel=item.subject==="Direito Penal"&&["crimescontraadministracaopublica","crimescontraaadministracaopublica"].includes(key);
+      if(isOldPenalLabel){
+        changed=true;
+        const legacy="Tópico anterior: "+old;
+        return {...item,topic:"Direito Penal",subtopic:item.subtopic?[item.subtopic,legacy].join(" · "):legacy};
+      }
+      return item;
+    }):items;
+  });
+  return {studies,logs,changed};
+}
 function normaliseAppState(source){
   // Aceita o formato atual dentro de materias e também o formato anterior,
   // para que a atualização não descarte os estudos já cadastrados.
   const state=(source&&source.materias&&typeof source.materias==="object")?source.materias:source;
+  const migration=migrateStoredTopicRecords(state);
+  if(migration.changed)pendingTopicMigration=true;
   return {
     subjects:SUBJECTS,
-    studies:Array.isArray(state?.studies)?state.studies:[],
-    logs:state?.logs&&typeof state.logs==="object"?state.logs:{},
+    studies:migration.studies,
+    logs:migration.logs,
     dailyReviews:state?.dailyReviews&&typeof state.dailyReviews==="object"?state.dailyReviews:{},
     editalProgress:state?.editalProgress&&typeof state.editalProgress==="object"?state.editalProgress:{},
     editalCustom:state?.editalCustom&&typeof state.editalCustom==="object"?state.editalCustom:{},
@@ -523,6 +687,7 @@ function saveData(){
   // Toda alteração de matéria, grupo, revisão ou questão renova o timestamp ISO.
   data.updatedAt=new Date().toISOString();
   localStorage.setItem(STORAGE_KEY,JSON.stringify(buildStatePayload()));
+  pendingTopicMigration=false;
 }
 function persistPayloadWithoutTouch(payload){
   // Ao baixar a cópia mais recente do GitHub, preserva o updatedAt remoto original.
@@ -580,21 +745,16 @@ function fillSubjectSelects(){
 
 // Define qual controle de Artigo/Assunto usar conforme a matéria selecionada.
 function topicControlMarkup(prefix,subject){
-  const topics=(subject==="Português")?PORTUGUESE_TOPICS:
-    (subject==="Matemática"||subject==="Raciocínio Lógico")?MATH_RLM_TOPICS:
-    subject==="Informática"?Object.keys(INFORMATICS_TOPICS):
-    subject==="Direito Constitucional"?CONSTITUTION_ARTICLES:
-    FIXED_TOPIC_SUBJECTS[subject]||null;
-
+  const topics=STUDY_TOPIC_OPTIONS[subject]||null;
   if(topics){
     const options=topics.map(topic=>`<option value="${escapeHTML(topic)}">${escapeHTML(topic)}</option>`).join("");
-    const hasSubtopic=subject==="Informática"||subject==="Direito Constitucional";
+    const hasSubtopic=subject==="Informática"||Object.prototype.hasOwnProperty.call(STUDY_SUBTOPICS,subject);
     return `<div class="field"><label for="${prefix}ArticleGroup">Artigo/Assunto</label><select id="${prefix}ArticleGroup">${options}</select></div>`+
       (hasSubtopic?`<div class="field" id="${prefix}SubtopicField" hidden><label for="${prefix}Subtopic">Subtópico (opcional)</label><select id="${prefix}Subtopic"><option value="">Nenhum subtópico</option></select></div>`:"");
   }
 
-  // Para as demais matérias jurídicas, o usuário informa o artigo ou intervalo estudado.
-  return `<div class="field"><label for="${prefix}ArticleGroup">Artigo/Assunto</label><input id="${prefix}ArticleGroup" placeholder="Informe o artigo (ex.: Art. 293 a 305)"></div>`;
+  // Nas demais disciplinas, o nome da matéria já vem como tópico genérico editável.
+  return `<div class="field"><label for="${prefix}ArticleGroup">Artigo/Assunto</label><input id="${prefix}ArticleGroup" value="${escapeHTML(subject)}" placeholder="Informe o artigo ou assunto estudado"></div>`;
 }
 
 function renderSubtopicOptions(prefix){
@@ -606,7 +766,7 @@ function renderSubtopicOptions(prefix){
 
   let options=[];
   if(subject==="Informática") options=INFORMATICS_TOPICS[articleSelect.value]||[];
-  if(subject==="Direito Constitucional"&&articleSelect.value==="Artigo 5º") options=CONSTITUTION_ART5_SUBTOPICS;
+  else options=STUDY_SUBTOPICS[subject]?.[articleSelect.value]||[];
   const previous=subtopicSelect.value;
   subtopicSelect.innerHTML=`<option value="">Nenhum subtópico</option>`+
     options.map(item=>`<option value="${escapeHTML(item)}">${escapeHTML(item)}</option>`).join("");
@@ -759,9 +919,36 @@ function deleteLog(id){
   if(!data.logs[today].length)delete data.logs[today];
   saveData();renderAll();
 }
-function getTopicQuestionCount(subject,topic){
-  return Object.values(data.logs).flat().reduce((total,item)=>
-    total+(item.subject===subject&&item.topic===topic?Number(item.questions)||0:0),0);
+function getTopicQuestionStats(subject,topic){
+  return Object.values(data.logs).flat().reduce((total,item)=>{
+    if(!item||item.subject==="Simulado"||item.subject!==subject||item.topic!==topic)return total;
+    total.questions+=Number(item.questions)||0;
+    total.correct+=Number(item.correct)||0;
+    total.wrong+=Number(item.wrong)||0;
+    return total;
+  },{questions:0,correct:0,wrong:0});
+}
+function getSubjectQuestionStats(subject){
+  return Object.values(data.logs).flat().reduce((total,item)=>{
+    if(!item||item.subject==="Simulado"||item.subject!==subject)return total;
+    total.questions+=Number(item.questions)||0;
+    total.correct+=Number(item.correct)||0;
+    total.wrong+=Number(item.wrong)||0;
+    return total;
+  },{questions:0,correct:0,wrong:0});
+}
+function renderSubjectStudySummary(subject){
+  const stats=getSubjectQuestionStats(subject);
+  return `<div class="study-stats-panel">
+    <h3>Desempenho geral — ${escapeHTML(subject)}</h3>
+    <div class="study-stats-grid">
+      <div class="study-stat"><span>Questões gerais</span><strong>${stats.questions}</strong></div>
+      <div class="study-stat"><span>Acertos</span><strong>${stats.correct}</strong></div>
+      <div class="study-stat"><span>Erros</span><strong>${stats.wrong}</strong></div>
+      <div class="study-stat"><span>Aproveitamento geral</span><strong>${percentageLabel(stats.correct,stats.wrong)}</strong></div>
+    </div>
+    <p class="study-stats-note">O aproveitamento considera acertos ÷ (acertos + erros), acumulando todos os registros da disciplina.</p>
+  </div>`;
 }
 
 /* =========================================================
@@ -914,17 +1101,20 @@ function renderGroups(){
   }
   title.textContent="Grupos cadastrados";
   const studies=data.studies.filter(study=>selectedFilter==="Todas"||study.subject===selectedFilter).sort((a,b)=>b.studyDate.localeCompare(a.studyDate));
-  document.getElementById("studyGroups").innerHTML=studies.length?studies.map(study=>{
-    const topicQuestions=getTopicQuestionCount(study.subject,study.group);
+  const summaryHTML=selectedFilter!=="Todas"?renderSubjectStudySummary(selectedFilter):"";
+  const groupsHTML=studies.length?studies.map(study=>{
+    const stats=getTopicQuestionStats(study.subject,study.group);
     return `<div class="group">
       <div class="row"><div><div class="group-title">${escapeHTML(study.group)}</div><div class="small">${escapeHTML(study.subject)} · Estudado em ${formatDate(study.studyDate)}</div></div>
       <button class="btn danger" onclick="deleteStudy('${study.id}')">Excluir</button></div>
       ${study.subtopic?`<div class="small" style="margin-top:6px">Subtópico: ${escapeHTML(study.subtopic)}</div>`:""}
       ${study.notes?`<p class="small" style="margin:8px 0">${escapeHTML(study.notes)}</p>`:""}
-      <div class="tag">${topicQuestions} questões no tópico</div>
+      <div class="tag">${stats.questions} questões no tópico</div>
+      <div class="topic-stats">${stats.correct} acertos · ${stats.wrong} erros · Aproveitamento: ${percentageLabel(stats.correct,stats.wrong)}</div>
       <div style="margin-top:8px">${study.reviews.map((review,index)=>`<span class="tag ${review.done?"done":review.date<=localISO()?"due":""}">${REVIEW_STEPS[index].label}: ${formatDate(review.date)} ${review.done?"✓":""}</span>`).join("")}</div>
     </div>`;
   }).join(""):`<div class="empty">Nenhum grupo cadastrado nesta matéria.</div>`;
+  document.getElementById("studyGroups").innerHTML=summaryHTML+groupsHTML;
 }
 function deleteStudy(id){
   if(!confirm("Excluir este grupo e todas as revisões vinculadas?"))return;
@@ -1347,17 +1537,40 @@ async function syncWithGitHub({silent=false}={}){
     const localTime=Date.parse(localPayload.updatedAt||"")||0;
     const remoteTime=remotePayload?(Date.parse(remotePayload.updatedAt||"")||0):0;
 
-    // Se o servidor estiver mais atualizado, substitui o estado local e redesenha tudo.
+    // Se o servidor estiver mais atualizado, primeiro recebe sua versão completa.
     if(remotePayload&&!remoteMissing&&remoteTime>localTime){
+      pendingTopicMigration=false;
       persistPayloadWithoutTouch(remotePayload);
+      const remoteTopicsMigrated=pendingTopicMigration;
+      if(remoteTopicsMigrated){
+        data.updatedAt=new Date().toISOString();
+        pendingTopicMigration=false;
+        localStorage.setItem(STORAGE_KEY,JSON.stringify(buildStatePayload()));
+        const migratedPayload=buildStatePayload();
+        const migrationBody={
+          message:"Atualiza nomes históricos dos tópicos — Meu Edital",
+          content:encodeUtf8Base64(JSON.stringify(migratedPayload,null,2)),
+          sha:remoteSha
+        };
+        await githubRequest(url,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(migrationBody)});
+        renderAll();
+        lastSuccessfulSync=new Date();
+        updateSyncStatus("Dados recebidos; os tópicos antigos foram atualizados e sincronizados.","ok");
+        return;
+      }
       renderAll();
       lastSuccessfulSync=new Date();
       updateSyncStatus(`Dados do GitHub recebidos. Última sincronização: ${lastSuccessfulSync.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}.`,"ok");
       return;
     }
 
-    // Se o local estiver mais recente, ou o arquivo ainda não existir, envia um PUT.
-    if(remoteMissing||localTime>remoteTime){
+    // Se o local estiver mais recente, houver migração local ou o arquivo não existir, envia um PUT.
+    if(remoteMissing||localTime>remoteTime||pendingTopicMigration){
+      if(pendingTopicMigration){
+        if(!data.updatedAt||localTime<=remoteTime)data.updatedAt=new Date().toISOString();
+        localStorage.setItem(STORAGE_KEY,JSON.stringify(buildStatePayload()));
+        pendingTopicMigration=false;
+      }
       if(!data.updatedAt){
         saveData(); // Gera updatedAt para a primeira publicação de dados locais.
       }
@@ -1368,6 +1581,7 @@ async function syncWithGitHub({silent=false}={}){
       };
       if(remoteSha)body.sha=remoteSha;
       await githubRequest(url,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+      pendingTopicMigration=false;
       lastSuccessfulSync=new Date();
       updateSyncStatus(`Enviado ao GitHub. Última sincronização: ${lastSuccessfulSync.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}.`,"ok");
       return;
