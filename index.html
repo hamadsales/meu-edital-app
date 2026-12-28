@@ -54,6 +54,31 @@ label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
 .subject-tabs{display:flex;gap:7px;overflow:auto;padding-bottom:12px}
 .subject-chip{white-space:nowrap;border:1px solid var(--line);border-radius:99px;padding:8px 12px;color:var(--muted);background:transparent}
 .subject-chip.active{background:#46216b55;border-color:var(--purple);color:#ead7ff}
+.simulado-entry{margin:4px 0 12px}
+.simulado-entry-grid{display:grid;gap:8px}
+.simulado-head,.simulado-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(76px,88px) minmax(76px,88px);gap:8px;align-items:center}
+.simulado-head{padding:0 2px 5px;color:var(--muted);font-size:11px;font-weight:700;text-align:center}
+.simulado-head span:first-child{text-align:left}
+.simulado-row{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px}
+.simulado-name{font-size:13px;font-weight:650;line-height:1.3}
+.simulado-row input{text-align:center;padding:9px 6px}
+.simulado-report-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:15px}
+.simulado-report-metric{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.simulado-report-metric strong{display:block;font-size:22px;margin-top:5px}
+.simulado-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.simulado-stats-table{width:100%;min-width:590px;border-collapse:collapse;font-size:12px}
+.simulado-stats-table th,.simulado-stats-table td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.simulado-stats-table th:first-child,.simulado-stats-table td:first-child{text-align:left;white-space:normal}
+.simulado-stats-table thead{background:var(--panel2);color:var(--muted)}
+.simulado-stats-table tfoot{background:#2c2340;font-weight:750}
+.simulado-breakdown{margin-top:7px;padding:8px;background:#14141b;border-radius:9px}
+.simulado-breakdown .small{line-height:1.55}
+@media(max-width:620px){
+ .simulado-head,.simulado-row{grid-template-columns:minmax(0,1fr) 68px 68px;gap:6px}
+ .simulado-name{font-size:11px}
+ .simulado-row input{padding:8px 3px;font-size:13px}
+ .simulado-report-metric strong{font-size:20px}
+}
 .group{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px;margin:10px 0}
 .group-title{font-weight:700;margin-bottom:5px}
 .tag{display:inline-block;border-radius:99px;padding:4px 8px;font-size:11px;background:#393442;color:#d8c4ef;margin:4px 4px 0 0}
@@ -151,13 +176,18 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
         <p class="small">Registre os totais por matéria. O sistema soma tudo para a meta diária.</p>
         <div class="form-grid">
           <div class="field"><label for="logSubject">Matéria</label><select id="logSubject"></select></div>
-          <div class="field"><label for="logQuestions">Questões feitas</label><input id="logQuestions" type="number" min="0" value="0"></div>
-          <div class="field"><label for="logCorrect">Acertos</label><input id="logCorrect" type="number" min="0" value="0"></div>
-          <div class="field"><label for="logWrong">Erros</label><input id="logWrong" type="number" min="0" value="0"></div>
+          <div id="logStandardFields">
+            <div class="form-grid">
+              <div class="field"><label for="logQuestions">Questões feitas</label><input id="logQuestions" type="number" min="0" value="0"></div>
+              <div class="field"><label for="logCorrect">Acertos</label><input id="logCorrect" type="number" min="0" value="0"></div>
+              <div class="field"><label for="logWrong">Erros</label><input id="logWrong" type="number" min="0" value="0"></div>
+            </div>
+            <div id="logTopicFields"></div>
+            <p class="bottom-note">A soma de acertos e erros pode ser menor que o total de questões (por exemplo, questões ainda não corrigidas), mas não pode ser maior.</p>
+          </div>
+          <div id="simuladoFields" class="simulado-entry" hidden></div>
         </div>
-        <div id="logTopicFields"></div>
         <button class="btn" id="saveLog">Adicionar ao dia</button>
-        <p class="bottom-note">A soma de acertos e erros pode ser menor que o total de questões (por exemplo, questões ainda não corrigidas), mas não pode ser maior.</p>
         <div id="todayLogs"></div>
       </div>
     </section>
@@ -177,7 +207,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
       </div>
 
       <div class="card">
-        <h2>Grupos cadastrados</h2>
+        <h2 id="studyGroupsTitle">Grupos cadastrados</h2>
         <div class="subject-tabs" id="subjectFilters"></div>
         <div id="studyGroups"></div>
       </div>
@@ -306,6 +336,23 @@ const SUBJECTS = [
   "Lei dos Juizados Especiais Cíveis e Criminais",
   "Juizados Especiais da Fazenda Pública",
   "Raciocínio Lógico"
+];
+
+// Simulado é uma opção exclusiva do lançamento diário; não entra no cadastro de estudos.
+const LOG_SUBJECTS = [...SUBJECTS, "Simulado"];
+const SIMULADO_SUBJECTS = [
+  "Português",
+  "Matemática",
+  "Informática",
+  "Direito Constitucional",
+  "Direito Administrativo",
+  "Raciocínio Lógico",
+  "Direito Penal",
+  "Direito Processual Civil",
+  "Direito Processual Penal",
+  "Legislação",
+  "Direitos das Pessoas com Deficiência",
+  "Atualidades"
 ];
 
 // Tópicos transcritos da imagem enviada para Português.
@@ -521,11 +568,15 @@ document.querySelectorAll(".tab").forEach(button=>{
    4. PREENCHIMENTO DOS CAMPOS E CADASTRO DE ESTUDOS
    ========================================================= */
 function fillSubjectSelects(){
-  ["studySubject","logSubject"].forEach(id=>{
-    const select=document.getElementById(id),current=select.value;
-    select.innerHTML=SUBJECTS.map(subject=>`<option value="${escapeHTML(subject)}">${escapeHTML(subject)}</option>`).join("");
-    if(current && SUBJECTS.includes(current))select.value=current;
-  });
+  const studySelect=document.getElementById("studySubject");
+  const studyCurrent=studySelect.value;
+  studySelect.innerHTML=SUBJECTS.map(subject=>`<option value="${escapeHTML(subject)}">${escapeHTML(subject)}</option>`).join("");
+  if(studyCurrent && SUBJECTS.includes(studyCurrent))studySelect.value=studyCurrent;
+
+  const logSelect=document.getElementById("logSubject");
+  const logCurrent=logSelect.value;
+  logSelect.innerHTML=LOG_SUBJECTS.map(subject=>`<option value="${escapeHTML(subject)}">${escapeHTML(subject)}</option>`).join("");
+  if(logCurrent && LOG_SUBJECTS.includes(logCurrent))logSelect.value=logCurrent;
   data.subjects=SUBJECTS;
 }
 
@@ -593,8 +644,40 @@ function currentSubtopic(prefix){
   return sub&&field&&!field.hidden?sub.value:"";
 }
 
+function renderSimuladoFields(preserve=true){
+  const container=document.getElementById("simuladoFields");
+  const previous={};
+  if(preserve){
+    container.querySelectorAll("[data-simulado-subject]").forEach(input=>{
+      previous[input.dataset.simuladoSubject+"|"+input.dataset.simuladoKind]=input.value;
+    });
+  }
+  container.innerHTML=`
+    <p class="small">Informe os acertos e os erros de cada disciplina. O total de questões será calculado automaticamente pela soma desses campos.</p>
+    <div class="simulado-entry-grid">
+      <div class="simulado-head"><span>Disciplina</span><span>Acertos</span><span>Erros</span></div>
+      ${SIMULADO_SUBJECTS.map((subject,index)=>`
+        <div class="simulado-row">
+          <span class="simulado-name">${escapeHTML(subject)}</span>
+          <input id="simuladoCorrect${index}" type="number" min="0" step="1" inputmode="numeric" value="0" aria-label="Acertos em ${escapeHTML(subject)}" data-simulado-subject="${escapeHTML(subject)}" data-simulado-kind="correct">
+          <input id="simuladoWrong${index}" type="number" min="0" step="1" inputmode="numeric" value="0" aria-label="Erros em ${escapeHTML(subject)}" data-simulado-subject="${escapeHTML(subject)}" data-simulado-kind="wrong">
+        </div>`).join("")}
+    </div>`;
+  container.querySelectorAll("[data-simulado-subject]").forEach(input=>{
+    const key=input.dataset.simuladoSubject+"|"+input.dataset.simuladoKind;
+    if(Object.prototype.hasOwnProperty.call(previous,key))input.value=previous[key];
+  });
+}
+function updateLogFormMode(preserve=true){
+  const isSimulado=document.getElementById("logSubject").value==="Simulado";
+  document.getElementById("logStandardFields").hidden=isSimulado;
+  document.getElementById("simuladoFields").hidden=!isSimulado;
+  if(isSimulado)renderSimuladoFields(preserve);
+  else renderTopicControls("log",preserve);
+}
+
 document.getElementById("studySubject").addEventListener("change",()=>renderTopicControls("study",false));
-document.getElementById("logSubject").addEventListener("change",()=>renderTopicControls("log",false));
+document.getElementById("logSubject").addEventListener("change",()=>updateLogFormMode(false));
 document.getElementById("studyDate").value=localISO();
 
 // Registra grupo de artigos/tópico e gera as seis datas de revisão.
@@ -620,6 +703,41 @@ document.getElementById("addStudy").addEventListener("click",()=>{
    ========================================================= */
 document.getElementById("saveLog").addEventListener("click",()=>{
   const subject=document.getElementById("logSubject").value;
+  const today=localISO();
+  if(subject==="Simulado"){
+    const results={};
+    let questions=0,correctTotal=0,wrongTotal=0;
+    for(const discipline of SIMULADO_SUBJECTS){
+      const correctInput=[...document.querySelectorAll("[data-simulado-subject]")].find(input=>input.dataset.simuladoSubject===discipline&&input.dataset.simuladoKind==="correct");
+      const wrongInput=[...document.querySelectorAll("[data-simulado-subject]")].find(input=>input.dataset.simuladoSubject===discipline&&input.dataset.simuladoKind==="wrong");
+      const correct=Number(correctInput?.value);
+      const wrong=Number(wrongInput?.value);
+      if(!Number.isInteger(correct)||!Number.isInteger(wrong)||correct<0||wrong<0){
+        alert(`Informe quantidades inteiras e não negativas para ${discipline}.`);return;
+      }
+      results[discipline]={correct,wrong,questions:correct+wrong};
+      correctTotal+=correct;
+      wrongTotal+=wrong;
+      questions+=correct+wrong;
+    }
+    if(questions===0){alert("Informe pelo menos um acerto ou erro em alguma disciplina.");return}
+    if(!data.logs[today])data.logs[today]=[];
+    data.logs[today].push({
+      id:String(Date.now()+Math.random()),
+      subject:"Simulado",
+      topic:"Resultado por disciplina",
+      subtopic:"",
+      questions,
+      correct:correctTotal,
+      wrong:wrongTotal,
+      results
+    });
+    saveData();
+    renderSimuladoFields(false);
+    renderAll();
+    return;
+  }
+
   const topic=currentTopic("log");
   const subtopic=currentSubtopic("log");
   const questions=Number(document.getElementById("logQuestions").value);
@@ -631,7 +749,6 @@ document.getElementById("saveLog").addEventListener("click",()=>{
   }
   if(correct+wrong>questions){alert("Acertos + erros não podem ultrapassar o total de questões.");return}
   if(questions===0){alert("Informe pelo menos uma questão.");return}
-  const today=localISO();
   if(!data.logs[today])data.logs[today]=[];
   data.logs[today].push({id:String(Date.now()+Math.random()),subject,topic,subtopic,questions,correct,wrong});
   saveData();
@@ -687,6 +804,71 @@ function markDailyReviewDone(kind){
   saveData();renderAll();
 }
 
+function simuladoBreakdownMarkup(item){
+  if(item.subject!=="Simulado"||!item.results||typeof item.results!=="object")return "";
+  const rows=SIMULADO_SUBJECTS.map(subject=>{
+    const result=item.results[subject]||{};
+    const correct=Number(result.correct)||0,wrong=Number(result.wrong)||0;
+    return correct+wrong? `<div>${escapeHTML(subject)}: ${correct} acertos · ${wrong} erros</div>`:"";
+  }).filter(Boolean).join("");
+  return rows?`<div class="simulado-breakdown small">${rows}</div>`:"";
+}
+function simuladoTotals(){
+  const bySubject=Object.fromEntries(SIMULADO_SUBJECTS.map(subject=>[subject,{correct:0,wrong:0,questions:0}]));
+  let simulations=0;
+  for(const dayLogs of Object.values(data.logs||{})){
+    if(!Array.isArray(dayLogs))continue;
+    for(const item of dayLogs){
+      if(item.subject!=="Simulado"||!item.results||typeof item.results!=="object")continue;
+      simulations++;
+      for(const subject of SIMULADO_SUBJECTS){
+        const result=item.results[subject]||{};
+        const correct=Number(result.correct)||0,wrong=Number(result.wrong)||0;
+        bySubject[subject].correct+=correct;
+        bySubject[subject].wrong+=wrong;
+        bySubject[subject].questions+=correct+wrong;
+      }
+    }
+  }
+  const total=Object.values(bySubject).reduce((sum,item)=>({
+    correct:sum.correct+item.correct,
+    wrong:sum.wrong+item.wrong,
+    questions:sum.questions+item.questions
+  }),{correct:0,wrong:0,questions:0});
+  return {bySubject,total,simulations};
+}
+function percentageLabel(correct,wrong){
+  const answered=correct+wrong;
+  return answered?`${(correct/answered*100).toFixed(1).replace(".",",")}%`:"0%";
+}
+function renderSimuladoSummary(){
+  const stats=simuladoTotals();
+  const total=stats.total;
+  const rows=SIMULADO_SUBJECTS.map(subject=>{
+    const item=stats.bySubject[subject];
+    return `<tr><td>${escapeHTML(subject)}</td><td>${item.correct}</td><td>${item.wrong}</td><td>${item.questions}</td><td>${percentageLabel(item.correct,item.wrong)}</td></tr>`;
+  }).join("");
+  return `
+    <div class="simulado-report">
+      ${stats.simulations===0?'<div class="empty" style="margin-bottom:14px">Nenhum simulado registrado ainda. Faça um lançamento selecionando “Simulado” na aba Hoje.</div>':""}
+      <div class="simulado-report-metrics">
+        <div class="simulado-report-metric"><span class="small">Simulados registrados</span><strong>${stats.simulations}</strong></div>
+        <div class="simulado-report-metric"><span class="small">Questões respondidas</span><strong>${total.questions}</strong></div>
+        <div class="simulado-report-metric"><span class="small">Acertos</span><strong>${total.correct}</strong></div>
+        <div class="simulado-report-metric"><span class="small">Erros</span><strong>${total.wrong}</strong></div>
+        <div class="simulado-report-metric"><span class="small">Aproveitamento geral</span><strong>${percentageLabel(total.correct,total.wrong)}</strong></div>
+      </div>
+      <div class="simulado-table-wrap">
+        <table class="simulado-stats-table">
+          <thead><tr><th>Disciplina</th><th>Acertos</th><th>Erros</th><th>Total</th><th>Aproveitamento</th></tr></thead>
+          <tbody>${rows}</tbody>
+          <tfoot><tr><td>GERAL</td><td>${total.correct}</td><td>${total.wrong}</td><td>${total.questions}</td><td>${percentageLabel(total.correct,total.wrong)}</td></tr></tfoot>
+        </table>
+      </div>
+      <p class="bottom-note">O aproveitamento é calculado por acertos ÷ (acertos + erros). Os números acumulam todos os simulados registrados, em todas as datas.</p>
+    </div>`;
+}
+
 function renderToday(){
   const today=localISO(),due=reviewDueList(today),suggestions=dailyTopicSuggestions(today);
   const dailyStatus=data.dailyReviews[today]||{};
@@ -715,7 +897,7 @@ function renderToday(){
   document.getElementById("goalBar").style.width=`${percent}%`;
   document.getElementById("todayLogs").innerHTML=(getDayLog(today).length?`
     <hr><h3>Lançamentos de hoje</h3>`+getDayLog(today).map(item=>`
-      <div class="review-item"><div><strong>${escapeHTML(item.subject)}</strong><div class="small">${escapeHTML(item.topic||"Assunto não informado")}${item.subtopic?` · ${escapeHTML(item.subtopic)}`:""}</div><div class="small">${item.questions} questões · ${item.correct} acertos · ${item.wrong} erros</div></div>
+      <div class="review-item"><div><strong>${escapeHTML(item.subject)}</strong><div class="small">${escapeHTML(item.topic||"Assunto não informado")}${item.subtopic?` · ${escapeHTML(item.subtopic)}`:""}</div><div class="small">${item.questions} questões · ${item.correct} acertos · ${item.wrong} erros</div>${simuladoBreakdownMarkup(item)}</div>
       <button class="btn danger" onclick="deleteLog('${item.id}')">Excluir</button></div>`).join(""):`<div class="bottom-note">Nenhum lançamento registrado hoje.</div>`);
 }
 
@@ -723,9 +905,16 @@ function renderToday(){
    7. LISTA DE GRUPOS DE ARTIGOS E STATUS DAS REVISÕES
    ========================================================= */
 function renderGroups(){
-  const filters=["Todas",...SUBJECTS];
+  const filters=["Todas","Simulados",...SUBJECTS];
   document.getElementById("subjectFilters").innerHTML=filters.map(subject=>`<button class="subject-chip ${selectedFilter===subject?"active":""}" data-filter="${escapeHTML(subject)}">${escapeHTML(subject)}</button>`).join("");
   document.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{selectedFilter=button.dataset.filter;renderGroups()}));
+  const title=document.getElementById("studyGroupsTitle");
+  if(selectedFilter==="Simulados"){
+    title.textContent="Desempenho dos simulados";
+    document.getElementById("studyGroups").innerHTML=renderSimuladoSummary();
+    return;
+  }
+  title.textContent="Grupos cadastrados";
   const studies=data.studies.filter(study=>selectedFilter==="Todas"||study.subject===selectedFilter).sort((a,b)=>b.studyDate.localeCompare(a.studyDate));
   document.getElementById("studyGroups").innerHTML=studies.length?studies.map(study=>{
     const topicQuestions=getTopicQuestionCount(study.subject,study.group);
@@ -1017,7 +1206,7 @@ function openDayModal(iso){
   document.getElementById("modalAccuracy").textContent=answered?pct(totals.correct,answered):"—";
   const logs=getDayLog(iso);
   document.getElementById("modalBreakdown").innerHTML=logs.length?`<hr><h3>Por matéria</h3>`+logs.map(item=>`
-    <div class="review-item"><div><strong>${escapeHTML(item.subject)}</strong><div class="small">${escapeHTML(item.topic||"Assunto não informado")}${item.subtopic?` · ${escapeHTML(item.subtopic)}`:""}</div><div class="small">${item.questions} questões · ${item.correct} acertos · ${item.wrong} erros</div></div>
+    <div class="review-item"><div><strong>${escapeHTML(item.subject)}</strong><div class="small">${escapeHTML(item.topic||"Assunto não informado")}${item.subtopic?` · ${escapeHTML(item.subtopic)}`:""}</div><div class="small">${item.questions} questões · ${item.correct} acertos · ${item.wrong} erros</div>${simuladoBreakdownMarkup(item)}</div>
     <div class="small" style="text-align:right">Acertos: ${pct(item.correct,item.questions)}<br>Erros: ${pct(item.wrong,item.questions)}</div></div>`).join(""):`<div class="empty">Nenhuma questão registrada neste dia.</div>`;
   document.getElementById("dayModal").classList.add("open");
 }
@@ -1262,7 +1451,8 @@ function renderHeader(){
 function renderAll(){
   fillSubjectSelects();
   if(!document.getElementById("studyArticleGroup"))renderTopicControls("study",false);
-  if(!document.getElementById("logArticleGroup"))renderTopicControls("log",false);
+  if(document.getElementById("logSubject").value==="Simulado")updateLogFormMode(true);
+  else if(!document.getElementById("logArticleGroup"))renderTopicControls("log",false);
   renderHeader();renderToday();renderGroups();renderEdital();renderCalendar();renderRules();
 }
 renderAll();
