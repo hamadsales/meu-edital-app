@@ -174,8 +174,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
       <div class="card">
         <h2>Registrar questões do dia</h2>
         <p class="small">Registre os totais por matéria. O sistema soma tudo para a meta diária.</p>
-        <div class="form-grid">
-          <div class="field"><label for="logSubject">Matéria</label><select id="logSubject"></select></div>
+        <div class="field"><label for="logSubject">Matéria</label><select id="logSubject"></select></div>
           <div id="logStandardFields">
             <div class="form-grid">
               <div class="field"><label for="logQuestions">Questões feitas</label><input id="logQuestions" type="number" min="0" value="0"></div>
@@ -186,7 +185,6 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
             <p class="bottom-note">A soma de acertos e erros pode ser menor que o total de questões (por exemplo, questões ainda não corrigidas), mas não pode ser maior.</p>
           </div>
           <div id="simuladoFields" class="simulado-entry" hidden></div>
-        </div>
         <button class="btn" id="saveLog">Adicionar ao dia</button>
         <div id="todayLogs"></div>
       </div>
