@@ -1064,11 +1064,9 @@ function renderSimuladoSummary(){
 }
 
 function renderToday(){
-  const today=localISO(),due=reviewDueList(today),suggestions=dailyTopicSuggestions(today);
-  const dailyStatus=data.dailyReviews[today]||{};
-  const dailyPending=(dailyStatus.portuguese?0:1)+(dailyStatus.informatics?0:1);
+  const today=localISO(),due=reviewDueList(today);
   document.getElementById("reviewSubtitle").textContent=`Revisões programadas para ${formatDate(today)}.`;
-  document.getElementById("dueCount").textContent=`${due.length+dailyPending} pendente${due.length+dailyPending===1?"":"s"}`;
+  document.getElementById("dueCount").textContent=`${due.length} pendente${due.length===1?"":"s"}`;
 
   const scheduledHTML=due.map(({study,index})=>`
     <div class="review-item">
@@ -1077,12 +1075,7 @@ function renderToday(){
       ${study.notes?`<div class="small">${escapeHTML(study.notes)}</div>`:""}</div>
       <button class="btn" onclick="markReviewDone('${study.id}',${index})">Concluir</button>
     </div>`).join("");
-  const dailyHTML=`<h3 style="margin:15px 0 3px">Revisões diárias</h3>
-    <div class="review-item"><div><div class="group-title">Português</div><div class="small">${escapeHTML(suggestions.portuguese)}</div></div>
-    ${dailyStatus.portuguese?`<span class="tag done">Concluída ✓</span>`:`<button class="btn" onclick="markDailyReviewDone('portuguese')">Concluir</button>`}</div>
-    <div class="review-item"><div><div class="group-title">Informática · ${escapeHTML(suggestions.informatics.topic)}</div><div class="small">${escapeHTML(suggestions.informatics.subtopic)}</div></div>
-    ${dailyStatus.informatics?`<span class="tag done">Concluída ✓</span>`:`<button class="btn" onclick="markDailyReviewDone('informatics')">Concluir</button>`}</div>`;
-  document.getElementById("todayReviews").innerHTML=(scheduledHTML||`<div class="empty">Nenhuma revisão espaçada programada para hoje.</div>`)+dailyHTML;
+  document.getElementById("todayReviews").innerHTML=scheduledHTML||`<div class="empty">Nenhuma revisão espaçada programada para hoje.</div>`;
 
   const totals=dayTotals(today),percent=Math.min(100,totals.questions/DAILY_GOAL*100);
   document.getElementById("todayQuestions").textContent=totals.questions;
