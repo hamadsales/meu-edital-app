@@ -93,6 +93,38 @@ label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
 .study-stats-note,.topic-stats{font-size:11px;color:var(--muted);line-height:1.5}
 .study-stats-note{margin:11px 0 0}
 .topic-stats{margin-top:6px}
+.analytics-section-intro{margin-top:-4px;margin-bottom:14px}
+.analytics-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.analytics-metric{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:13px;min-width:0}
+.analytics-metric span{display:block;font-size:11px;color:var(--muted)}
+.analytics-metric strong{display:block;font-size:23px;margin-top:5px;overflow-wrap:anywhere}
+.analytics-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.analytics-split .analytics-metric strong{font-size:19px}
+.analytics-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.analytics-table{width:100%;min-width:620px;border-collapse:collapse;font-size:12px}
+.analytics-table th,.analytics-table td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.analytics-table th:first-child,.analytics-table td:first-child{text-align:left;white-space:normal}
+.analytics-table thead{background:var(--panel2);color:var(--muted)}
+.analytics-table tbody tr:last-child td{border-bottom:0}
+.analytics-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;margin-top:14px}
+.analytics-controls .field{margin:0}
+.analytics-daily-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.analytics-daily-chart{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(28px,1fr);align-items:stretch;gap:5px;min-width:max-content;height:190px;padding:12px 10px 8px}
+.analytics-day-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%;font-size:9px;color:var(--muted)}
+.analytics-day-count{font-size:10px;color:var(--text);font-weight:650}
+.analytics-day-bar-wrap{height:125px;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.analytics-day-bar{width:min(18px,80%);min-height:2px;background:linear-gradient(180deg,var(--green),var(--purple2));border-radius:5px 5px 2px 2px}
+.analytics-day-label{white-space:nowrap}
+.analytics-diagnostic-list{display:grid;gap:9px}
+.analytics-diagnostic-item{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;line-height:1.45}
+.analytics-diagnostic-item strong{display:block;margin-bottom:4px}
+.analytics-diagnostic-item p{font-size:12px;color:var(--muted);margin:0}
+.analytics-muted{font-size:11px;color:var(--muted);line-height:1.5;margin-top:10px}
+@media(max-width:620px){
+ .analytics-controls{grid-template-columns:1fr}
+ .analytics-controls .btn{width:100%}
+ .analytics-metric strong{font-size:21px}
+}
 .empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
 .review-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .review-item:last-child{border-bottom:0}
@@ -158,6 +190,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
   <nav class="tabs" aria-label="Navegação">
     <button class="tab active" data-view="hoje">Hoje</button>
     <button class="tab" data-view="meus-estudos">Meus estudos</button>
+    <button class="tab" data-view="analises">Análises</button>
     <button class="tab" data-view="edital">Edital</button>
     <button class="tab" data-view="calendario">Calendário</button>
     <button class="tab" data-view="dados">Dados e sincronização</button>
@@ -221,6 +254,61 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
       </div>
     </section>
 
+
+    <!-- ABA ANÁLISES: DESEMPENHO, DISCIPLINAS, TÓPICOS, EVOLUÇÃO E DIAGNÓSTICO -->
+    <section class="view" id="view-analises">
+      <div class="card">
+        <h1>1. Visão geral — Meu desempenho</h1>
+        <p class="small analytics-section-intro">Consolidado dos registros de estudo e dos resultados dos simulados, sem duplicar questões.</p>
+        <div id="analyticsOverview"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Desempenho por disciplina</h2>
+        <p class="small analytics-section-intro">A tabela reúne questões registradas em estudos e resultados por disciplina dos simulados.</p>
+        <div id="analyticsSubjects"></div>
+        <div class="analytics-controls">
+          <div class="field">
+            <label for="analyticsSubjectPicker">Selecione uma disciplina para abrir a análise por tópico</label>
+            <select id="analyticsSubjectPicker"></select>
+          </div>
+          <button class="btn" id="openAnalyticsSubject">Abrir análise</button>
+        </div>
+      </div>
+
+      <div class="card" id="analyticsTopicsCard">
+        <h2>3. Análise por tópico</h2>
+        <p class="small analytics-section-intro" id="analyticsTopicSubtitle">Selecione uma disciplina na seção anterior e abra sua análise.</p>
+        <div id="analyticsTopicAnalysis"></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="flex-wrap:wrap">
+          <div>
+            <h2 style="margin-bottom:4px">4. Evolução do desempenho</h2>
+            <p class="small analytics-section-intro">Quantidade de questões registrada em cada dia.</p>
+          </div>
+          <div class="field" style="min-width:125px;margin:0">
+            <label for="analyticsDayRange">Período</label>
+            <select id="analyticsDayRange">
+              <option value="7">7 dias</option>
+              <option value="14">14 dias</option>
+              <option value="30" selected>30 dias</option>
+              <option value="60">60 dias</option>
+            </select>
+          </div>
+        </div>
+        <div id="analyticsDailySummary"></div>
+        <div class="analytics-daily-scroll"><div class="analytics-daily-chart" id="analyticsDailyChart"></div></div>
+        <p class="analytics-muted">Cada coluna representa a quantidade de questões daquele dia. Dias sem lançamentos aparecem com zero. Os simulados entram pela soma dos resultados por disciplina.</p>
+      </div>
+
+      <div class="card">
+        <h2>5. Diagnóstico de estudos</h2>
+        <p class="small analytics-section-intro">Leitura descritiva dos seus dados, sem classificação por prioridade.</p>
+        <div id="analyticsDiagnosis" class="analytics-diagnostic-list"></div>
+      </div>
+    </section>
 
     <!-- NOVA ABA EDITAL: CHECKLIST E PROGRESSO DO CONTEUDO PROGRAMATICO -->
     <section class="view" id="view-edital">
@@ -1119,6 +1207,317 @@ function renderGroups(){
   }).join(""):`<div class="empty">Nenhum grupo cadastrado nesta matéria.</div>`;
   document.getElementById("studyGroups").innerHTML=summaryHTML+groupsHTML;
 }
+
+/* =========================================================
+   7B. ABA ANÁLISES: CONSOLIDAÇÃO DOS REGISTROS E DIAGNÓSTICO
+   ========================================================= */
+let analyticsSelectedSubject=SUBJECTS[0];
+let analyticsDayRange=30;
+
+function analyticsBlankStats(){
+  return {questions:0,correct:0,wrong:0};
+}
+function analyticsAddStats(target,questions,correct,wrong){
+  target.questions+=Number(questions)||0;
+  target.correct+=Number(correct)||0;
+  target.wrong+=Number(wrong)||0;
+}
+function analyticsAllStats(){
+  const practice=analyticsBlankStats();
+  const simulated=analyticsBlankStats();
+  const bySubject={};
+  const subjectStats=subject=>{
+    if(!bySubject[subject])bySubject[subject]=analyticsBlankStats();
+    return bySubject[subject];
+  };
+  Object.entries(data.logs||{}).forEach(([date,items])=>{
+    if(!Array.isArray(items))return;
+    items.forEach(item=>{
+      if(!item||typeof item!=="object")return;
+      if(item.subject==="Simulado"){
+        if(item.results&&typeof item.results==="object"){
+          Object.entries(item.results).forEach(([subject,result])=>{
+            const correct=Number(result?.correct)||0;
+            const wrong=Number(result?.wrong)||0;
+            const questions=correct+wrong;
+            analyticsAddStats(simulated,questions,correct,wrong);
+            analyticsAddStats(subjectStats(subject),questions,correct,wrong);
+          });
+        }else{
+          analyticsAddStats(simulated,item.questions,item.correct,item.wrong);
+        }
+      }else{
+        analyticsAddStats(practice,item.questions,item.correct,item.wrong);
+        analyticsAddStats(subjectStats(item.subject||"Matéria não identificada"),item.questions,item.correct,item.wrong);
+      }
+    });
+  });
+  const total={
+    questions:practice.questions+simulated.questions,
+    correct:practice.correct+simulated.correct,
+    wrong:practice.wrong+simulated.wrong
+  };
+  const subjects=[...new Set([...SUBJECTS,...Object.keys(bySubject)])]
+    .filter(subject=>subject&&subject!=="Simulado");
+  return {practice,simulated,total,bySubject,subjects};
+}
+function analyticsPercent(correct,wrong){
+  const answered=(Number(correct)||0)+(Number(wrong)||0);
+  return answered?((Number(correct)||0)/answered*100):0;
+}
+function analyticsPercentLabel(correct,wrong){
+  const answered=(Number(correct)||0)+(Number(wrong)||0);
+  return answered?`${analyticsPercent(correct,wrong).toFixed(1).replace(".",",")}%`:"—";
+}
+function analyticsMetric(label,value,detail=""){
+  return `<div class="analytics-metric"><span>${escapeHTML(label)}</span><strong>${value}</strong>${detail?`<span style="margin-top:5px">${escapeHTML(detail)}</span>`:""}</div>`;
+}
+function renderAnalyticsOverview(){
+  const stats=analyticsAllStats();
+  const total=stats.total;
+  document.getElementById("analyticsOverview").innerHTML=`
+    <div class="analytics-metrics">
+      ${analyticsMetric("Questões registradas",total.questions.toLocaleString("pt-BR"))}
+      ${analyticsMetric("Aproveitamento geral",analyticsPercentLabel(total.correct,total.wrong))}
+      ${analyticsMetric("Acertos",total.correct.toLocaleString("pt-BR"))}
+      ${analyticsMetric("Erros",total.wrong.toLocaleString("pt-BR"))}
+    </div>
+    <div class="analytics-split">
+      ${analyticsMetric("Questões de estudo",stats.practice.questions.toLocaleString("pt-BR"),"Registros comuns da aba Hoje")}
+      ${analyticsMetric("Questões em simulados",stats.simulated.questions.toLocaleString("pt-BR"),"Somatório das disciplinas")}
+    </div>
+    <p class="analytics-muted">O aproveitamento geral é calculado por acertos ÷ (acertos + erros). Questões ainda não corrigidas entram no total registrado, mas não entram no denominador do aproveitamento.</p>`;
+}
+function renderAnalyticsSubjects(){
+  const stats=analyticsAllStats();
+  const rows=stats.subjects.map(subject=>{
+    const item=stats.bySubject[subject]||analyticsBlankStats();
+    return `<tr>
+      <td>${escapeHTML(subject)}</td>
+      <td>${item.questions.toLocaleString("pt-BR")}</td>
+      <td>${item.correct.toLocaleString("pt-BR")}</td>
+      <td>${item.wrong.toLocaleString("pt-BR")}</td>
+      <td>${analyticsPercentLabel(item.correct,item.wrong)}</td>
+      <td><button class="btn secondary" style="padding:7px 9px;font-size:11px" data-analytics-subject="${escapeHTML(subject)}">Ver tópicos</button></td>
+    </tr>`;
+  }).join("");
+  document.getElementById("analyticsSubjects").innerHTML=rows?`
+    <div class="analytics-table-wrap">
+      <table class="analytics-table">
+        <thead><tr><th>Disciplina</th><th>Questões</th><th>Acertos</th><th>Erros</th><th>Aproveitamento</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`:`<div class="empty">Ainda não há questões registradas.</div>`;
+
+  const picker=document.getElementById("analyticsSubjectPicker");
+  const current=analyticsSelectedSubject;
+  picker.innerHTML=stats.subjects.map(subject=>`<option value="${escapeHTML(subject)}">${escapeHTML(subject)}</option>`).join("");
+  if(stats.subjects.includes(current))picker.value=current;
+  else if(stats.subjects.length){analyticsSelectedSubject=stats.subjects[0];picker.value=analyticsSelectedSubject;}
+  document.querySelectorAll("[data-analytics-subject]").forEach(button=>button.addEventListener("click",()=>{
+    analyticsSelectedSubject=button.dataset.analyticsSubject;
+    picker.value=analyticsSelectedSubject;
+    openAnalyticsTopicView();
+  }));
+}
+function analyticsTopicStats(subject){
+  const topics=new Map();
+  const ensure=topic=>{
+    const label=String(topic||"Assunto não informado");
+    if(!topics.has(label))topics.set(label,analyticsBlankStats());
+    return topics.get(label);
+  };
+  // Inclui tópicos cadastrados mesmo que ainda não tenham questões registradas.
+  (data.studies||[]).filter(study=>study.subject===subject).forEach(study=>ensure(study.group));
+  Object.values(data.logs||{}).forEach(items=>{
+    if(!Array.isArray(items))return;
+    items.forEach(item=>{
+      if(!item||item.subject==="Simulado"||item.subject!==subject)return;
+      analyticsAddStats(ensure(item.topic),item.questions,item.correct,item.wrong);
+    });
+  });
+  return [...topics.entries()].map(([topic,stats])=>({topic,...stats}));
+}
+function renderAnalyticsTopicAnalysis(){
+  const subject=analyticsSelectedSubject;
+  document.getElementById("analyticsTopicSubtitle").textContent=`Desempenho detalhado de ${subject}. Os resultados de simulados aparecem no desempenho por disciplina, pois não possuem artigo/assunto associado.`;
+  const topics=analyticsTopicStats(subject);
+  if(!topics.length){
+    document.getElementById("analyticsTopicAnalysis").innerHTML=`<div class="empty">Ainda não há tópicos cadastrados nem lançamentos de questões por tópico em ${escapeHTML(subject)}.</div>`;
+    return;
+  }
+  const total=topics.reduce((sum,item)=>({
+    questions:sum.questions+item.questions,
+    correct:sum.correct+item.correct,
+    wrong:sum.wrong+item.wrong
+  }),analyticsBlankStats());
+  const rows=topics.map(item=>`<tr>
+    <td>${escapeHTML(item.topic)}</td>
+    <td>${item.questions.toLocaleString("pt-BR")}</td>
+    <td>${item.correct.toLocaleString("pt-BR")}</td>
+    <td>${item.wrong.toLocaleString("pt-BR")}</td>
+    <td>${analyticsPercentLabel(item.correct,item.wrong)}</td>
+  </tr>`).join("");
+  document.getElementById("analyticsTopicAnalysis").innerHTML=`
+    <div class="analytics-metrics" style="margin-bottom:12px">
+      ${analyticsMetric("Questões nos tópicos",total.questions.toLocaleString("pt-BR"))}
+      ${analyticsMetric("Aproveitamento dos tópicos",analyticsPercentLabel(total.correct,total.wrong))}
+      ${analyticsMetric("Acertos",total.correct.toLocaleString("pt-BR"))}
+      ${analyticsMetric("Erros",total.wrong.toLocaleString("pt-BR"))}
+    </div>
+    <div class="analytics-table-wrap">
+      <table class="analytics-table">
+        <thead><tr><th>Artigo/Assunto</th><th>Questões</th><th>Acertos</th><th>Erros</th><th>Aproveitamento</th></tr></thead>
+        <tbody>${rows}</tbody>
+        <tfoot><tr><th>TOTAL</th><th>${total.questions}</th><th>${total.correct}</th><th>${total.wrong}</th><th>${analyticsPercentLabel(total.correct,total.wrong)}</th></tr></tfoot>
+      </table>
+    </div>`;
+}
+function openAnalyticsTopicView(){
+  renderAnalyticsTopicAnalysis();
+  document.getElementById("analyticsTopicsCard").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function analyticsDailyQuestions(iso){
+  return getDayLog(iso).reduce((total,item)=>{
+    if(!item||typeof item!=="object")return total;
+    if(item.subject==="Simulado"&&item.results&&typeof item.results==="object"){
+      return total+Object.values(item.results).reduce((sum,result)=>sum+(Number(result?.correct)||0)+(Number(result?.wrong)||0),0);
+    }
+    return total+(Number(item.questions)||0);
+  },0);
+}
+function renderAnalyticsDaily(){
+  const days=Math.max(1,Number(analyticsDayRange)||30);
+  const today=parseISO(localISO());
+  const dates=[];
+  for(let offset=days-1;offset>=0;offset--){
+    const date=new Date(today);
+    date.setDate(date.getDate()-offset);
+    dates.push(localISO(date));
+  }
+  const values=dates.map(date=>({date,questions:analyticsDailyQuestions(date)}));
+  const max=Math.max(1,...values.map(item=>item.questions));
+  const total=values.reduce((sum,item)=>sum+item.questions,0);
+  const average=total/days;
+  document.getElementById("analyticsDailySummary").innerHTML=`
+    <div class="analytics-split" style="margin:0 0 12px">
+      ${analyticsMetric("Questões no período",total.toLocaleString("pt-BR"))}
+      ${analyticsMetric("Média diária",average.toFixed(1).replace(".",","))}
+    </div>`;
+  document.getElementById("analyticsDailyChart").innerHTML=values.map(item=>{
+    const height=item.questions?Math.max(2,item.questions/max*100):2;
+    const short=item.date.slice(8,10)+"/"+item.date.slice(5,7);
+    return `<div class="analytics-day-col" title="${formatDate(item.date)}: ${item.questions} questões">
+      <span class="analytics-day-count">${item.questions||""}</span>
+      <div class="analytics-day-bar-wrap"><div class="analytics-day-bar" style="height:${height}%"></div></div>
+      <span class="analytics-day-label">${short}</span>
+    </div>`;
+  }).join("");
+}
+function analyticsPeriodStats(endDate,days){
+  const end=parseISO(endDate),start=new Date(end);
+  start.setDate(start.getDate()-(days-1));
+  const startISO=localISO(start);
+  const result={...analyticsBlankStats(),activeDays:0};
+  for(let offset=0;offset<days;offset++){
+    const date=new Date(start);
+    date.setDate(date.getDate()+offset);
+    const iso=localISO(date);
+    const dayQuestions=analyticsDailyQuestions(iso);
+    result.questions+=dayQuestions;
+    if(dayQuestions>0)result.activeDays++;
+    getDayLog(iso).forEach(item=>{
+      if(!item||typeof item!=="object")return;
+      if(item.subject==="Simulado"&&item.results&&typeof item.results==="object"){
+        Object.values(item.results).forEach(value=>{
+          result.correct+=Number(value?.correct)||0;
+          result.wrong+=Number(value?.wrong)||0;
+        });
+      }else{
+        result.correct+=Number(item.correct)||0;
+        result.wrong+=Number(item.wrong)||0;
+      }
+    });
+  }
+  result.start=startISO;
+  result.end=endDate;
+  return result;
+}
+function analyticsDelta(current,previous){
+  if(!previous)return "sem base anterior";
+  const change=current-previous;
+  const pct=previous?Math.abs(change)/previous*100:null;
+  const direction=change>0?"aumento":change<0?"redução":"sem alteração";
+  return change===0?"sem alteração":`${direction} de ${Math.abs(change).toLocaleString("pt-BR")} (${pct.toFixed(1).replace(".",",")}%)`;
+}
+function analyticsDiagnosticItem(title,description){
+  return `<div class="analytics-diagnostic-item"><strong>${escapeHTML(title)}</strong><p>${escapeHTML(description)}</p></div>`;
+}
+function renderAnalyticsDiagnosis(){
+  const today=localISO();
+  const current=analyticsPeriodStats(today,7);
+  const previousEnd=new Date(parseISO(today));
+  previousEnd.setDate(previousEnd.getDate()-7);
+  const previous=analyticsPeriodStats(localISO(previousEnd),7);
+  const currentAnswered=current.correct+current.wrong;
+  const previousAnswered=previous.correct+previous.wrong;
+  const currentAccuracy=analyticsPercent(current.correct,current.wrong);
+  const previousAccuracy=analyticsPercent(previous.correct,previous.wrong);
+  const overall=analyticsAllStats();
+  const disciplines=overall.subjects.map(subject=>({subject,stats:overall.bySubject[subject]||analyticsBlankStats()}))
+    .filter(item=>item.stats.questions>0);
+  const volume=[...disciplines].sort((a,b)=>b.stats.questions-a.stats.questions)[0];
+  const comparable=disciplines.filter(item=>item.stats.correct+item.stats.wrong>=20);
+  const best=[...comparable].sort((a,b)=>analyticsPercent(b.stats.correct,b.stats.wrong)-analyticsPercent(a.stats.correct,a.stats.wrong))[0];
+  const least=[...comparable].sort((a,b)=>analyticsPercent(a.stats.correct,a.stats.wrong)-analyticsPercent(b.stats.correct,b.stats.wrong))[0];
+  const diagnostics=[
+    analyticsDiagnosticItem(
+      "Últimos 7 dias",
+      `Foram registradas ${current.questions} questões em ${current.activeDays} dias com atividade; nos 7 dias anteriores foram ${previous.questions} questões. Variação: ${analyticsDelta(current.questions,previous.questions)}.`
+    ),
+    analyticsDiagnosticItem(
+      "Aproveitamento recente",
+      previousAnswered
+        ? `O aproveitamento foi de ${currentAccuracy.toFixed(1).replace(".",",")}% nos últimos 7 dias e ${previousAccuracy.toFixed(1).replace(".",",")}% nos 7 dias anteriores: variação de ${(currentAccuracy-previousAccuracy>=0?"+":"")+(currentAccuracy-previousAccuracy).toFixed(1).replace(".",",")} pontos percentuais.`
+        : currentAnswered
+          ? `O aproveitamento nos últimos 7 dias foi de ${currentAccuracy.toFixed(1).replace(".",",")}%. Ainda não há respostas corrigidas suficientes no período anterior para comparação.`
+          : "Ainda não há respostas corrigidas nos últimos 7 dias."
+    ),
+    analyticsDiagnosticItem(
+      "Disciplina com maior volume",
+      volume?`${volume.subject}: ${volume.stats.questions} questões registradas, somando estudos e simulados quando há resultado por disciplina.`:"Ainda não há questões registradas por disciplina."
+    ),
+    analyticsDiagnosticItem(
+      "Maior aproveitamento entre disciplinas comparáveis",
+      best?`${best.subject}: ${analyticsPercentLabel(best.stats.correct,best.stats.wrong)} em ${best.stats.correct+best.stats.wrong} respostas corrigidas. A comparação considera disciplinas com pelo menos 20 respostas corrigidas.`:"Ainda não há disciplinas com 20 ou mais respostas corrigidas."
+    ),
+    analyticsDiagnosticItem(
+      "Menor aproveitamento entre disciplinas comparáveis",
+      least?`${least.subject}: ${analyticsPercentLabel(least.stats.correct,least.stats.wrong)} em ${least.stats.correct+least.stats.wrong} respostas corrigidas. A comparação considera disciplinas com pelo menos 20 respostas corrigidas.`:"Ainda não há disciplinas com 20 ou mais respostas corrigidas."
+    )
+  ];
+  document.getElementById("analyticsDiagnosis").innerHTML=diagnostics.join("");
+}
+function renderAnalytics(){
+  renderAnalyticsOverview();
+  renderAnalyticsSubjects();
+  renderAnalyticsTopicAnalysis();
+  renderAnalyticsDaily();
+  renderAnalyticsDiagnosis();
+}
+document.getElementById("openAnalyticsSubject").addEventListener("click",()=>{
+  analyticsSelectedSubject=document.getElementById("analyticsSubjectPicker").value||SUBJECTS[0];
+  openAnalyticsTopicView();
+});
+document.getElementById("analyticsDayRange").addEventListener("change",()=>{
+  analyticsDayRange=Number(document.getElementById("analyticsDayRange").value)||30;
+  renderAnalyticsDaily();
+});
+
+/* =========================================================
+   FIM DA ABA ANÁLISES
+   ========================================================= */
+
 function deleteStudy(id){
   if(!confirm("Excluir este grupo e todas as revisões vinculadas?"))return;
   data.studies=data.studies.filter(s=>s.id!==id);saveData();renderAll();
@@ -1668,7 +2067,7 @@ function renderAll(){
   if(!document.getElementById("studyArticleGroup"))renderTopicControls("study",false);
   if(document.getElementById("logSubject").value==="Simulado")updateLogFormMode(true);
   else if(!document.getElementById("logArticleGroup"))renderTopicControls("log",false);
-  renderHeader();renderToday();renderGroups();renderEdital();renderCalendar();renderRules();
+  renderHeader();renderToday();renderGroups();renderAnalytics();renderEdital();renderCalendar();renderRules();
 }
 renderAll();
 fillGhConfigForm();
