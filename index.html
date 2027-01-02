@@ -1309,7 +1309,7 @@ function renderToday(){
       <div><div class="group-title">${escapeHTML(study.group)}</div>
       <div class="small">${escapeHTML(study.subject)}${study.subtopic?` · ${escapeHTML(study.subtopic)}`:""} · ${REVIEW_STEPS[index].label}</div>
       ${study.notes?`<div class="small">${escapeHTML(study.notes)}</div>`:""}</div>
-      <button class="btn" onclick="markReviewDone('${study.id}',${index})">Concluir</button>
+      <button class="btn" ${reviewScheduleReady?"":"disabled"} onclick="markReviewDone('${study.id}',${index})">Concluir</button>
     </div>`).join("");
   document.getElementById("todayReviews").innerHTML=scheduledHTML||`<div class="empty">Nenhuma revisão espaçada programada para hoje.</div>`;
 
