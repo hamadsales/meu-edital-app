@@ -404,6 +404,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 const CALENDAR_START = "2026-12-24";
 const CALENDAR_END = "2027-03-13";
 const DAILY_GOAL = 100;
+const STUDY_DAY_CUTOFF_HOUR = 4;
 
 // As revisões usam meses de calendário (não uma quantidade fixa de dias).
 const REVIEW_STEPS = [
@@ -679,7 +680,7 @@ function localISO(date = new Date()){
 }
 // O dia de estudos começa às 04:00: até 03:59:59, pertence ao dia anterior.
 function studyDayISO(date = new Date()){
-  return localISO(new Date(date.getTime()-4*60*60*1000));
+  return localISO(new Date(date.getTime()-STUDY_DAY_CUTOFF_HOUR*60*60*1000));
 }
 function parseISO(iso){const [y,m,d]=iso.split("-").map(Number);return new Date(y,m-1,d,12,0,0)}
 function formatDate(iso){return parseISO(iso).toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"})}
@@ -1016,7 +1017,7 @@ document.getElementById("saveLog").addEventListener("click",()=>{
   renderAll();
 });
 function deleteLog(id){
-  const today=localISO();
+  const today=studyDayISO();
   data.logs[today]=(data.logs[today]||[]).filter(item=>item.id!==id);
   if(!data.logs[today].length)delete data.logs[today];
   saveData();renderAll();
@@ -1085,7 +1086,7 @@ function dailyTopicSuggestions(iso){
   };
 }
 function markDailyReviewDone(kind){
-  const today=localISO();
+  const today=studyDayISO();
   if(!data.dailyReviews[today])data.dailyReviews[today]={};
   data.dailyReviews[today][kind]=true;
   saveData();renderAll();
@@ -1458,7 +1459,7 @@ function analyticsDiagnosticItem(title,description){
   return `<div class="analytics-diagnostic-item"><strong>${escapeHTML(title)}</strong><p>${escapeHTML(description)}</p></div>`;
 }
 function renderAnalyticsDiagnosis(){
-  const today=localISO();
+  const today=studyDayISO();
   const current=analyticsPeriodStats(today,7);
   const previousEnd=new Date(parseISO(today));
   previousEnd.setDate(previousEnd.getDate()-7);
