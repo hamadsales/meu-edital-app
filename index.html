@@ -672,10 +672,14 @@ let pendingTopicMigration = false;
 let data = loadData();
 let selectedFilter = "Todas";
 
-// Formata data no padrão ISO local sem deslocamento de fuso horário.
+// Formata uma data civil local no padrão ISO, sem deslocamento de fuso horário.
 function localISO(date = new Date()){
   const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");
   return `${y}-${m}-${d}`;
+}
+// O dia de estudos começa às 04:00: até 03:59:59, pertence ao dia anterior.
+function studyDayISO(date = new Date()){
+  return localISO(new Date(date.getTime()-4*60*60*1000));
 }
 function parseISO(iso){const [y,m,d]=iso.split("-").map(Number);return new Date(y,m-1,d,12,0,0)}
 function formatDate(iso){return parseISO(iso).toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"})}
@@ -934,7 +938,7 @@ function updateLogFormMode(preserve=true){
 
 document.getElementById("studySubject").addEventListener("change",()=>renderTopicControls("study",false));
 document.getElementById("logSubject").addEventListener("change",()=>updateLogFormMode(false));
-document.getElementById("studyDate").value=localISO();
+document.getElementById("studyDate").value=studyDayISO();
 
 // Registra grupo de artigos/tópico e gera as seis datas de revisão.
 document.getElementById("addStudy").addEventListener("click",()=>{
@@ -959,7 +963,7 @@ document.getElementById("addStudy").addEventListener("click",()=>{
    ========================================================= */
 document.getElementById("saveLog").addEventListener("click",()=>{
   const subject=document.getElementById("logSubject").value;
-  const today=localISO();
+  const today=studyDayISO();
   if(subject==="Simulado"){
     const results={};
     let questions=0,correctTotal=0,wrongTotal=0;
@@ -1065,7 +1069,7 @@ function markReviewDone(studyId,index){
   const study=data.studies.find(s=>s.id===studyId);
   if(!study)return;
   study.reviews[index].done=true;
-  study.reviews[index].doneDate=localISO();
+  study.reviews[index].doneDate=studyDayISO();
   saveData();renderAll();
 }
 // Escolhe dois focos diários previsíveis: um tópico de Português e um subtópico de Informática.
@@ -1153,7 +1157,7 @@ function renderSimuladoSummary(){
 }
 
 function renderToday(){
-  const today=localISO(),due=reviewDueList(today);
+  const today=studyDayISO(),due=reviewDueList(today);
   document.getElementById("reviewSubtitle").textContent=`Revisões programadas para ${formatDate(today)}.`;
   document.getElementById("dueCount").textContent=`${due.length} pendente${due.length===1?"":"s"}`;
 
@@ -1202,7 +1206,7 @@ function renderGroups(){
       ${study.notes?`<p class="small" style="margin:8px 0">${escapeHTML(study.notes)}</p>`:""}
       <div class="tag">${stats.questions} questões no tópico</div>
       <div class="topic-stats">${stats.correct} acertos · ${stats.wrong} erros · Aproveitamento: ${percentageLabel(stats.correct,stats.wrong)}</div>
-      <div style="margin-top:8px">${study.reviews.map((review,index)=>`<span class="tag ${review.done?"done":review.date<=localISO()?"due":""}">${REVIEW_STEPS[index].label}: ${formatDate(review.date)} ${review.done?"✓":""}</span>`).join("")}</div>
+      <div style="margin-top:8px">${study.reviews.map((review,index)=>`<span class="tag ${review.done?"done":review.date<=studyDayISO()?"due":""}">${REVIEW_STEPS[index].label}: ${formatDate(review.date)} ${review.done?"✓":""}</span>`).join("")}</div>
     </div>`;
   }).join(""):`<div class="empty">Nenhum grupo cadastrado nesta matéria.</div>`;
   document.getElementById("studyGroups").innerHTML=summaryHTML+groupsHTML;
@@ -1388,7 +1392,7 @@ function analyticsDailyQuestions(iso){
 }
 function renderAnalyticsDaily(){
   const days=Math.max(1,Number(analyticsDayRange)||30);
-  const today=parseISO(localISO());
+  const today=parseISO(studyDayISO());
   const dates=[];
   for(let offset=days-1;offset>=0;offset--){
     const date=new Date(today);
@@ -1766,7 +1770,7 @@ function renderCalendar(){
     for(let day=1;day<=daysInMonth;day++){
       const date=new Date(year,month,day,12),iso=localISO(date);
       if(iso<CALENDAR_START||iso>CALENDAR_END){html+=`<div class="day outside"></div>`;continue}
-      const totals=dayTotals(iso),todayISO=localISO(),isToday=iso===todayISO;
+      const totals=dayTotals(iso),todayISO=studyDayISO(),isToday=iso===todayISO;
       const goalMet=totals.questions>=DAILY_GOAL;
       const goalMissed=iso<todayISO&&!goalMet;
       const goalClass=goalMet?"goal-met":goalMissed?"goal-missed":"";
@@ -2026,7 +2030,7 @@ document.getElementById("exportButton").addEventListener("click",()=>{
   if(!data.updatedAt)saveData();
   const blob=new Blob([JSON.stringify(buildStatePayload(),null,2)],{type:"application/json;charset=utf-8"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download=`edital-backup-${localISO()}.json`;a.click();URL.revokeObjectURL(url);
+  a.href=url;a.download=`edital-backup-${studyDayISO()}.json`;a.click();URL.revokeObjectURL(url);
 });
 
 document.getElementById("importFile").addEventListener("change",async event=>{
@@ -2054,11 +2058,12 @@ function renderRules(){
 }
 function renderHeader(){
   const now=new Date();
-  document.getElementById("todayText").textContent=now.toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"short"});
+  const studyDate=parseISO(studyDayISO(now));
+  document.getElementById("todayText").textContent=studyDate.toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"short"});
   document.getElementById("clockText").textContent=now.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
   // Data correta da prova: 14 de março de 2027.
   const exam=new Date(2027,2,14,0,0,0);
-  const todayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate(),0,0,0);
+  const todayStart=new Date(studyDate.getFullYear(),studyDate.getMonth(),studyDate.getDate(),0,0,0);
   const days=Math.ceil((exam-todayStart)/86400000);
   document.getElementById("examCountdown").textContent=days>0?`Faltam ${days} dias para a prova`:days===0?"A prova é hoje":"Prova realizada há "+Math.abs(days)+" dias";
 }
@@ -2074,14 +2079,13 @@ fillGhConfigForm();
 // A primeira tentativa é silenciosa: a tela continua utilizável mesmo sem conexão.
 syncWithGitHub({silent:true});
 
-// Como os registros são associados à data local, a meta começa em zero
-// automaticamente quando a data muda. Este timer atualiza a tela após meia-noite.
+// O dia de estudos muda às 04:00; este timer atualiza a tela ao cruzar esse limite.
 setInterval(()=>{
-  const current=localISO();
+  const current=studyDayISO();
   if(current!==window.lastRenderedDate){window.lastRenderedDate=current;renderAll()}
   else renderHeader();
 },15000);
-window.lastRenderedDate=localISO();
+window.lastRenderedDate=studyDayISO();
 </script>
 
 
