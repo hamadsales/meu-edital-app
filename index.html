@@ -671,6 +671,7 @@ const GH_DEFAULT_CONFIG = {owner:"hamadsales",repo:"edital-sync-data",path:"data
 
 let pendingTopicMigration = false;
 let data = loadData();
+let reviewScheduleReady = false;
 let selectedFilter = "Todas";
 
 // Formata uma data civil local no padrão ISO, sem deslocamento de fuso horário.
@@ -1298,7 +1299,7 @@ function renderSimuladoSummary(){
 
 function renderToday(){
   const today=studyDayISO();
-  prepareReviewSchedule(today);
+  if(reviewScheduleReady)prepareReviewSchedule(today);
   const due=reviewDueList(today);
   document.getElementById("reviewSubtitle").textContent=`Revisões programadas para ${formatDate(today)}.`;
   document.getElementById("dueCount").textContent=`${due.length} pendente${due.length===1?"":"s"}`;
@@ -1963,6 +1964,7 @@ function loadGhConfig(){
   }catch(error){return {...GH_DEFAULT_CONFIG}}
 }
 let ghConfig=loadGhConfig();
+reviewScheduleReady=!ghConfig.token;
 let syncInProgress=false;
 let lastSuccessfulSync=null;
 function fillGhConfigForm(){
@@ -2053,10 +2055,12 @@ async function syncWithGitHub({silent=false}={}){
   // Recarrega a configuração para refletir alterações salvas em outra aba.
   ghConfig=loadGhConfig();
   if(!ghConfig.token){
+    if(!reviewScheduleReady){reviewScheduleReady=true;renderAll()}
     if(!silent)updateSyncStatus("Token não encontrado no armazenamento deste navegador. Cole o PAT e clique em Salvar configurações ou diretamente em Sincronizar.","error");
     return;
   }
   if(!navigator.onLine){
+    if(!reviewScheduleReady){reviewScheduleReady=true;renderAll()}
     updateSyncStatus("Offline — seus dados continuam salvos neste navegador.","error");
     return;
   }
@@ -2094,26 +2098,42 @@ async function syncWithGitHub({silent=false}={}){
         data.updatedAt=new Date().toISOString();
         pendingTopicMigration=false;
         localStorage.setItem(STORAGE_KEY,JSON.stringify(buildStatePayload()));
+        reviewScheduleReady=true;
+        renderAll();
         const migratedPayload=buildStatePayload();
         const migrationBody={
-          message:"Atualiza nomes históricos dos tópicos — Meu Edital",
+          message:"Atualiza nomes históricos dos tópicos e readequação das revisões — Meu Edital",
           content:encodeUtf8Base64(JSON.stringify(migratedPayload,null,2)),
           sha:remoteSha
         };
         await githubRequest(url,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(migrationBody)});
-        renderAll();
         lastSuccessfulSync=new Date();
-        updateSyncStatus("Dados recebidos; os tópicos antigos foram atualizados e sincronizados.","ok");
+        updateSyncStatus("Dados recebidos; os tópicos antigos e o cronograma foram atualizados e sincronizados.","ok");
         return;
       }
+      reviewScheduleReady=true;
       renderAll();
+      const reconciledPayload=buildStatePayload();
+      if((Date.parse(reconciledPayload.updatedAt||"")||0)>remoteTime){
+        const scheduleBody={
+          message:"Readequação automática do cronograma de revisões — Meu Edital",
+          content:encodeUtf8Base64(JSON.stringify(reconciledPayload,null,2)),
+          sha:remoteSha
+        };
+        await githubRequest(url,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(scheduleBody)});
+        updateSyncStatus("Dados recebidos e cronograma de revisões readequado e sincronizado.","ok");
+      }else{
+        lastSuccessfulSync=new Date();
+        updateSyncStatus(`Dados do GitHub recebidos. Última sincronização: ${lastSuccessfulSync.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}.`,"ok");
+      }
       lastSuccessfulSync=new Date();
-      updateSyncStatus(`Dados do GitHub recebidos. Última sincronização: ${lastSuccessfulSync.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}.`,"ok");
       return;
     }
 
     // Se o local estiver mais recente, houver migração local ou o arquivo não existir, envia um PUT.
     if(remoteMissing||localTime>remoteTime||pendingTopicMigration){
+      reviewScheduleReady=true;
+      renderAll();
       if(pendingTopicMigration){
         if(!data.updatedAt||localTime<=remoteTime)data.updatedAt=new Date().toISOString();
         localStorage.setItem(STORAGE_KEY,JSON.stringify(buildStatePayload()));
@@ -2135,10 +2155,24 @@ async function syncWithGitHub({silent=false}={}){
       return;
     }
 
-    // Timestamps iguais: os dois lados já representam a mesma versão temporal.
+    // Timestamps iguais: primeiro aplica a agenda derivada e envia somente se ela mudou.
+    reviewScheduleReady=true;
+    renderAll();
+    const reconciledPayload=buildStatePayload();
+    if((Date.parse(reconciledPayload.updatedAt||"")||0)>remoteTime){
+      const scheduleBody={
+        message:"Readequação automática do cronograma de revisões — Meu Edital",
+        content:encodeUtf8Base64(JSON.stringify(reconciledPayload,null,2)),
+        sha:remoteSha
+      };
+      await githubRequest(url,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(scheduleBody)});
+      updateSyncStatus("Cronograma de revisões readequado e sincronizado.","ok");
+    }else{
+      updateSyncStatus(`Já estava sincronizado. Última verificação: ${new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}.`,"ok");
+    }
     lastSuccessfulSync=new Date();
-    updateSyncStatus(`Já estava sincronizado. Última verificação: ${lastSuccessfulSync.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}.`,"ok");
   }catch(error){
+    if(!reviewScheduleReady){reviewScheduleReady=true;renderAll()}
     console.error("Falha na sincronização com GitHub:",error);
     let message=error.message||"Falha desconhecida.";
     if(error.status===401||error.status===403)message="Token inválido/expirado ou sem permissão de Contents (read/write).";
