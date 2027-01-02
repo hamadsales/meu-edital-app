@@ -747,6 +747,13 @@ function normaliseAppState(source){
     studies:migration.studies,
     logs:migration.logs,
     dailyReviews:state?.dailyReviews&&typeof state.dailyReviews==="object"?state.dailyReviews:{},
+    reviewBacklog:state?.reviewBacklog&&typeof state.reviewBacklog==="object"?{
+      active:state.reviewBacklog.active===true,
+      startedOn:state.reviewBacklog.startedOn||null,
+      lastShiftDate:state.reviewBacklog.lastShiftDate||null,
+      reviewKeys:Array.isArray(state.reviewBacklog.reviewKeys)?state.reviewBacklog.reviewKeys.map(String):[],
+      affectedStudyIds:Array.isArray(state.reviewBacklog.affectedStudyIds)?state.reviewBacklog.affectedStudyIds.map(String):[]
+    }:{active:false,startedOn:null,lastShiftDate:null,reviewKeys:[],affectedStudyIds:[]},
     editalProgress:state?.editalProgress&&typeof state.editalProgress==="object"?state.editalProgress:{},
     editalCustom:state?.editalCustom&&typeof state.editalCustom==="object"?state.editalCustom:{},
     updatedAt:source?.updatedAt||state?.updatedAt||null
@@ -769,7 +776,7 @@ function loadData(){
       return migrated;
     }
   }catch(error){console.warn("Não foi possível ler os dados salvos.",error)}
-  return {subjects:SUBJECTS,studies:[],logs:{},dailyReviews:{},editalProgress:{},editalCustom:{},updatedAt:null};
+  return {subjects:SUBJECTS,studies:[],logs:{},dailyReviews:{},reviewBacklog:{active:false,startedOn:null,lastShiftDate:null,reviewKeys:[],affectedStudyIds:[]},editalProgress:{},editalCustom:{},updatedAt:null};
 }
 function buildStatePayload(){
   // O objeto materias contém o estado completo necessário para reconstruir o site.
@@ -781,6 +788,7 @@ function buildStatePayload(){
       studies:data.studies,
       logs:data.logs,
       dailyReviews:data.dailyReviews||{},
+      reviewBacklog:data.reviewBacklog||{active:false,startedOn:null,lastShiftDate:null,reviewKeys:[],affectedStudyIds:[]},
       editalProgress:data.editalProgress||{},
       editalCustom:data.editalCustom||{}
     }
@@ -1057,20 +1065,151 @@ function renderSubjectStudySummary(subject){
 /* =========================================================
    6. REVISÕES: IDENTIFICA O QUE ESTÁ VENCENDO E MARCA CONCLUSÃO
    ========================================================= */
+function reviewKey(study,index){return String(study.id)+"::"+index}
 function reviewDueList(iso){
   const result=[];
+  const backlog=data.reviewBacklog||{active:false,reviewKeys:[]};
+  const backlogKeys=new Set(backlog.active&&Array.isArray(backlog.reviewKeys)?backlog.reviewKeys:[]);
   data.studies.forEach(study=>{
     study.reviews.forEach((review,index)=>{
-      if(review.date===iso&&!review.done)result.push({study,index,review});
+      if(review.done)return;
+      if(backlog.active&&!backlogKeys.has(reviewKey(study,index)))return;
+      if(review.date<=iso)result.push({study,index,review});
     });
   });
   return result;
 }
+function dateDistanceDays(from,to){
+  const start=parseISO(from),end=parseISO(to);
+  const startUTC=Date.UTC(start.getFullYear(),start.getMonth(),start.getDate());
+  const endUTC=Date.UTC(end.getFullYear(),end.getMonth(),end.getDate());
+  return Math.max(1,Math.round((endUTC-startUTC)/86400000));
+}
+// A primeira revisão seguinte fica 3 dias após a conclusão da Revisão 01,
+// conforme o cronograma solicitado. As demais preservam os intervalos
+// relativos do calendário original de seis revisões.
+function reviewIntervalAfter(study,completedIndex){
+  if(completedIndex===0)return 3;
+  const originalDates=dueDates(study.studyDate);
+  return dateDistanceDays(originalDates[completedIndex],originalDates[completedIndex+1]);
+}
+function reflowStudyAfterCompletion(study){
+  if(!study||!Array.isArray(study.reviews))return;
+  let lastDoneIndex=-1;
+  study.reviews.forEach((review,index)=>{if(review.done)lastDoneIndex=index});
+  if(lastDoneIndex<0)return;
+  const lastDone=study.reviews[lastDoneIndex];
+  let anchorDate=lastDone.doneDate||lastDone.date||study.studyDate;
+  for(let index=lastDoneIndex+1;index<study.reviews.length;index++){
+    const review=study.reviews[index];
+    if(review.done){
+      anchorDate=review.doneDate||review.date||anchorDate;
+      continue;
+    }
+    const nextDate=addToDate(anchorDate,reviewIntervalAfter(study,index-1));
+    review.date=nextDate;
+    anchorDate=nextDate;
+  }
+}
+function prepareReviewSchedule(iso){
+  let changed=false;
+  const emptyBacklog=()=>({active:false,startedOn:null,lastShiftDate:null,reviewKeys:[],affectedStudyIds:[]});
+  const backlog=data.reviewBacklog||(data.reviewBacklog=emptyBacklog());
+
+  const locateReview=key=>{
+    for(const study of data.studies){
+      const index=study.reviews.findIndex((review,i)=>reviewKey(study,i)===key);
+      if(index>=0)return {study,index,review:study.reviews[index]};
+    }
+    return null;
+  };
+
+  if(backlog.active){
+    const pendingBacklog=(backlog.reviewKeys||[]).map(locateReview).filter(item=>item&&!item.review.done);
+    if(pendingBacklog.length===0){
+      const affectedIds=[...(backlog.affectedStudyIds||[])];
+      data.reviewBacklog=emptyBacklog();
+      affectedIds.forEach(id=>{
+        const study=data.studies.find(item=>String(item.id)===String(id));
+        if(study)reflowStudyAfterCompletion(study);
+      });
+      changed=true;
+    }else{
+      if(backlog.lastShiftDate!==iso){
+        const backlogKeys=new Set((backlog.reviewKeys||[]));
+        data.studies.forEach(study=>{
+          study.reviews.forEach((review,index)=>{
+            if(review.done)return;
+            if(backlogKeys.has(reviewKey(study,index))){
+              if(review.date!==iso){review.date=iso;changed=true}
+            }else{
+              const nextDate=review.date<iso?addToDate(iso,1):addToDate(review.date,1);
+              if(review.date!==nextDate){review.date=nextDate;changed=true}
+            }
+          });
+        });
+        backlog.lastShiftDate=iso;
+        changed=true;
+      }else{
+        pendingBacklog.forEach(({review})=>{
+          if(review.date!==iso){review.date=iso;changed=true}
+        });
+      }
+      if(changed)saveData();
+      return;
+    }
+  }
+
+  const overdue=[];
+  data.studies.forEach(study=>{
+    study.reviews.forEach((review,index)=>{
+      if(!review.done&&review.date<iso)overdue.push({study,index,review});
+    });
+  });
+
+  if(overdue.length>2){
+    const reviewKeys=overdue.map(({study,index})=>reviewKey(study,index));
+    const affectedStudyIds=[...new Set(overdue.map(({study})=>String(study.id)))];
+    const backlogKeys=new Set(reviewKeys);
+    data.reviewBacklog={
+      active:true,
+      startedOn:iso,
+      lastShiftDate:iso,
+      reviewKeys,
+      affectedStudyIds
+    };
+    data.studies.forEach(study=>{
+      study.reviews.forEach((review,index)=>{
+        if(review.done)return;
+        if(backlogKeys.has(reviewKey(study,index))){
+          if(review.date!==iso){review.date=iso;changed=true}
+        }else{
+          const nextDate=review.date<iso?addToDate(iso,1):addToDate(review.date,1);
+          if(review.date!==nextDate){review.date=nextDate;changed=true}
+        }
+      });
+    });
+    changed=true;
+  }else{
+    overdue.forEach(({review})=>{
+      if(review.date!==iso){review.date=iso;changed=true}
+    });
+  }
+
+  if(changed)saveData();
+}
 function markReviewDone(studyId,index){
   const study=data.studies.find(s=>s.id===studyId);
-  if(!study)return;
-  study.reviews[index].done=true;
-  study.reviews[index].doneDate=studyDayISO();
+  const review=study?.reviews?.[index];
+  if(!study||!review||review.done)return;
+  const today=studyDayISO();
+  review.done=true;
+  review.doneDate=today;
+
+  const backlog=data.reviewBacklog||{};
+  const isBacklogReview=backlog.active&&Array.isArray(backlog.reviewKeys)&&backlog.reviewKeys.includes(reviewKey(study,index));
+  if(!isBacklogReview)reflowStudyAfterCompletion(study);
+
   saveData();renderAll();
 }
 // Escolhe dois focos diários previsíveis: um tópico de Português e um subtópico de Informática.
@@ -1158,7 +1297,9 @@ function renderSimuladoSummary(){
 }
 
 function renderToday(){
-  const today=studyDayISO(),due=reviewDueList(today);
+  const today=studyDayISO();
+  prepareReviewSchedule(today);
+  const due=reviewDueList(today);
   document.getElementById("reviewSubtitle").textContent=`Revisões programadas para ${formatDate(today)}.`;
   document.getElementById("dueCount").textContent=`${due.length} pendente${due.length===1?"":"s"}`;
 
